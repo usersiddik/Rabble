@@ -681,7 +681,7 @@ export default function GarmentRack() {
             ))}
           </div>
           <p className="serif-note hidden text-right text-base text-steel-deep lg:block">
-            {drop.pieces} pieces, one run each. No restocks.
+            {drop.pieces} pieces for him and her. Printed in Bengaluru.
           </p>
         </div>
         <Rail key={filter} lineup={RACKS[filter]} entrance={changed ? "all" : "siblings"} />

@@ -116,7 +116,7 @@ async function Product({ params }: { params: Promise<{ slug: string }> }) {
         </ol>
       </nav>
 
-      <div className="mt-6 grid gap-10 md:grid-cols-2 lg:gap-16">
+      <div className="mt-6 grid gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16">
         <GarmentViewer garment={g} />
 
         <div className="md:pt-2">
@@ -127,7 +127,7 @@ async function Product({ params }: { params: Promise<{ slug: string }> }) {
               {drop?.code} — {drop?.name}
             </span>
           </p>
-          <h1 className="display mt-3 text-[2.4rem] sm:text-5xl lg:text-[3.5rem]">{g.name}</h1>
+          <h1 className="display mt-3 text-[2.4rem] [overflow-wrap:anywhere] sm:text-5xl md:text-[2.25rem] lg:text-[2.75rem] xl:text-[3.5rem]">{g.name}</h1>
           <p className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <span className="price-light text-[2.25rem] text-carbon lg:text-[2.75rem]">{formatINR(g.price)}</span>
             {g.compareAt && <span className="tabular text-base text-steel-deep line-through">{formatINR(g.compareAt)}</span>}

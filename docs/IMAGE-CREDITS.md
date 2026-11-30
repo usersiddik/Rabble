@@ -24,7 +24,7 @@ To replace a picture, put the new file in `public/images/` under the same name a
 | `lb-saree` | photo | [woman-in-red-and-white-dress-holding-wheat-B8IidBHe2M0](https://unsplash.com/photos/woman-in-red-and-white-dress-holding-wheat-B8IidBHe2M0) |
 | `lb-smile` | photo | [FTrGeAy0RW4](https://unsplash.com/photos/FTrGeAy0RW4) |
 | `lb-street` | photo | [young-man-in-white-t-shirt-and-sunglasses-leans-against-wall-PZc5fc_uk-M](https://unsplash.com/photos/young-man-in-white-t-shirt-and-sunglasses-leans-against-wall-PZc5fc_uk-M) |
-| `men-cover` | photo | [a-group-of-men-standing-next-to-each-other-GcTyAog4f-I](https://unsplash.com/photos/a-group-of-men-standing-next-to-each-other-GcTyAog4f-I) |
+| `men-cover` | photo | [a-couple-of-men-sitting-next-to-each-other-mIGMzFXZnOo](https://unsplash.com/photos/a-couple-of-men-sitting-next-to-each-other-mIGMzFXZnOo) |
 | `printing-heat` | photo | [a-yellow-t-shirt-on-a-pressing-machine-EY0BPl2rpME](https://unsplash.com/photos/a-yellow-t-shirt-on-a-pressing-machine-EY0BPl2rpME) |
 | `printing-press` | photo | [bFhDO1Ii0gI](https://unsplash.com/photos/bFhDO1Ii0gI) |
 | `printing-proof` | photo | [B7_VsO5Wsm8](https://unsplash.com/photos/B7_VsO5Wsm8) |

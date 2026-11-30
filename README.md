@@ -1,6 +1,6 @@
 # RABBLE — noise you can wear
 
-Storefront for RABBLE, a printed apparel label from Bengaluru: tees, sweats and outerwear for men and women. Next.js 16 App Router, Tailwind v4, Framer Motion on the homepage only (rack hero + showcase), lazy-loaded features.
+Storefront for RABBLE, a printed apparel label from Bengaluru: printed tees for men and women, dresses from a partner label, and custom tees printed to order. Next.js 16 App Router, Tailwind v4, Framer Motion on the homepage only (rack hero + showcase), lazy-loaded features.
 
 ```bash
 npm install
@@ -8,7 +8,8 @@ cp .env.example .env.local   # optional: Resend keys for the waitlist
 npm run dev
 ```
 
-- `/` garment-rack hero, Men / Women showcase, "Read it from behind" back-print stage, new this week, the index (shop by piece), drop teaser, manifesto band
+- `/` garment-rack hero, Men / Women showcase, the stage, the women's edit (dresses & tees), new this week, the index (shop by piece), drop teaser, manifesto band
+- `/custom` custom tees: upload artwork, see it on the tee, pick fit, colour, placement and sizes, send the request by WhatsApp or email
 - `/brand` living style guide (tokens in `app/globals.css`)
 - `/about` manifesto
 - `/men`, `/women`, `/new-arrivals` collections (`?category=tees|sweats-hoods|jackets` picks a filter, on arrival and on later links to the same page); tee cards turn to their back print on hover; every card's round **+** opens the quick view
@@ -18,6 +19,14 @@ npm run dev
 - `/shipping-returns`, `/exchanges`, `/size-help`, `/faq`, `/privacy`, `/terms`
 
 Content lives in `content/`; see `docs/README.md` for the content model and screenshots per area.
+
+## Photography and the catalogue
+
+- **The catalogue is a sample.** `content/garments.ts` holds 24 placeholder pieces (₹499–999) written around stock photos so the store can be designed and tested. Replace names, prices and fabrics with the real range before launch.
+- **Photos** live in `public/images/` (WebP) and are typed in `content/photos.ts`; every page refers to them by key. All are Unsplash License; sources in `docs/IMAGE-CREDITS.md`. Swap a file and its entry when the real shoot lands.
+- **Three kinds of product image**: a *cutout* (`frontImage` / `backImage`, background removed — the rack, stages and cards hang these; `hanger: true` means it hangs by its own hanger), a full-frame *photo* of the piece (`photo`, plus `gallery`), and the procedural render as a fallback.
+- **The rack tees are mockups**: RABBLE's own artwork printed onto real blank-tee photos, front and back. Pieces only photographed from the front never offer a "Back" view — nothing draws a back it hasn't seen.
+- **Editorial photos** (showcase, women's edit, covers, lookbook, manifesto, custom) are mood images, never presented as a specific product.
 
 ## Design language
 
@@ -48,11 +57,11 @@ Colourways are catalogue entries that share a name (`colorways()` in `content/ga
 - Slot sizes live in the `.rack` CSS variables (`app/globals.css`) so the server render is already the right size on every breakpoint — keep them in step with `DESKTOP` / `LAPTOP` / `TABLET` / `MOBILE` in the component. `LAPTOP` (≥1024px wide, ≤900px tall) keeps the name and shop button above the fold.
 - Under the rail, a three-part sheet: name and price (left), segmented bars + Front | Back + actions (centre), the swing-tag (right, desktop). The pale disc comes up behind the active hanger.
 
-## Read it from behind
+## The stage
 
-`components/BackPrintFeature.tsx` — the campaign stage. One live piece with a full-back print at a time, turned round on the disc in a grey field: light-type name and price, a placement sheet (position, print size, ink, cloth) from the print spec, segmented bars, swipe on touch, ←/→ on keyboard, and the round **+** opening the quick view on the back. The order is `CURATED` in the component; any other live full-back piece follows.
+`components/BackPrintFeature.tsx` — the campaign stage. One printed tee at a time on the disc in a grey field: light-type name and price, a placement sheet, segmented bars, swipe on touch, ←/→ on keyboard, and the round **+** opening the quick view. With three or more pieces photographed from behind it becomes "Read it from behind" and shows the backs; otherwise it shows fronts.
 
-**The lineups** are `lib/rack.ts`: catalogue slugs per filter, the piece each opens on, and the rail copy (tag, fit · fabric line). Colours, prints and prices come from `content/garments.ts`; every rack piece must be live.
+**The lineups** are `lib/rack.ts`: the rail order per filter and the piece each opens on. Only live pieces with a cutout can hang; anything else qualifying joins the end. The caption line comes from each piece's own fit and fabric.
 
 ## Motion
 

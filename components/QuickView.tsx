@@ -156,7 +156,7 @@ export default function QuickView({ garment: initial, initialSide = "front", onC
           )}
 
           <Link href={`/product/${garment.slug}`} onClick={onClose} className="label link-line mt-4 inline-block">
-            Full details &amp; print spec
+            {garment.print ? <>Full details &amp; print spec</> : "Full details"}
           </Link>
 
           <SpecSheet garment={garment} className="mt-7 border-t hairline pt-6" />

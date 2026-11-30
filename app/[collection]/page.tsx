@@ -21,7 +21,7 @@ const COLLECTIONS: Record<string, CollectionConfig> = {
     tagline: "Make a scene.",
     blurb: "Printed tees, oversized and classic, with something to say on the front, the back or both. Everything here goes with everything else — that's the whole trick.",
     garments: () => byGender("men"),
-    cover: { id: "men-cover", position: "50% 40%" },
+    cover: { id: "men-cover", position: "50% 30%" },
   },
   women: {
     title: "Women",
