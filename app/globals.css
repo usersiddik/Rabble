@@ -191,13 +191,14 @@ body {
 
 /* ——— buttons ——— */
 
+/* square-cornered, like a label stitched on: the brand's buttons don't round off */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  border-radius: var(--radius-pill);
-  padding: 0.8rem 1.6rem;
+  border-radius: 2px;
+  padding: 0.85rem 1.7rem;
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: var(--tracking-label);
@@ -450,7 +451,9 @@ body {
   outline-offset: 3px;
   border-radius: var(--radius-xs);
 }
-.btn:focus-visible,
+.btn:focus-visible {
+  border-radius: 2px;
+}
 .pill:focus-visible {
   border-radius: var(--radius-pill);
 }

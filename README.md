@@ -8,7 +8,7 @@ cp .env.example .env.local   # optional: Resend keys for the waitlist
 npm run dev
 ```
 
-- `/` garment-rack hero, Men / Women showcase, the stage, the women's edit (dresses & tees), new this week, the index (shop by piece), drop teaser, manifesto band
+- `/` kept short: the wordmark hero, three ways in (Men / Women / Custom), best of, for her, the rail, the promises
 - `/custom` custom tees: upload artwork, see it on the tee, pick fit, colour, placement and sizes, send the request by WhatsApp or email
 - `/brand` living style guide (tokens in `app/globals.css`)
 - `/about` manifesto
@@ -45,7 +45,7 @@ Colourways are catalogue entries that share a name (`colorways()` in `content/ga
 
 `/product/[slug]` and `/[collection]` await `params` inside `<Suspense>` and export `ensureStatic = "navigation"`, so listed paths are fully prerendered and an unknown slug still answers with a real 404.
 
-## Garment rack hero
+## Garment rack ("On the rail")
 
 `components/GarmentRack.tsx` — a full-width brushed-steel rail of catalogue pieces on wooden hangers, with **All | Men | Women** pills above it. Each filter hangs its own lineup; switching re-hangs the rail so the pieces drop on one by one (on first load only the neighbours of the hero piece do, so the hero paints at once).
 
@@ -57,11 +57,11 @@ Colourways are catalogue entries that share a name (`colorways()` in `content/ga
 - Slot sizes live in the `.rack` CSS variables (`app/globals.css`) so the server render is already the right size on every breakpoint — keep them in step with `DESKTOP` / `LAPTOP` / `TABLET` / `MOBILE` in the component. `LAPTOP` (≥1024px wide, ≤900px tall) keeps the name and shop button above the fold.
 - Under the rail, a three-part sheet: name and price (left), segmented bars + Front | Back + actions (centre), the swing-tag (right, desktop). The pale disc comes up behind the active hanger.
 
-## The stage
+## The hero
 
-`components/BackPrintFeature.tsx` — the campaign stage. One printed tee at a time on the disc in a grey field: light-type name and price, a placement sheet, segmented bars, swipe on touch, ←/→ on keyboard, and the round **+** opening the quick view. With three or more pieces photographed from behind it becomes "Read it from behind" and shows the backs; otherwise it shows fronts.
+`components/HeroWordmark.tsx` — the name, very large, with two of the crowd standing in front of it (one on phones and tablets, with the name above). A three-line tagline top left, **Shop now** and **Explore new in** bottom left, the live drop bottom right — nothing else. Server-rendered, no client script. The figures are background-removed photos (`hero-him`, `hero-her` in `content/photos.ts`); swap them for your own shoot.
 
-**The lineups** are `lib/rack.ts`: the rail order per filter and the piece each opens on. Only live pieces with a cutout can hang; anything else qualifying joins the end. The caption line comes from each piece's own fit and fabric.
+Under it: `CategoryBand` (Men / Women / Custom on one dark band), four "Best of" cards, a "For her" split, the rack, and `TrustStrip` (four promises with line icons). Buttons are square-cornered site-wide; a slim announcement bar sits above the header.
 
 ## Motion
 

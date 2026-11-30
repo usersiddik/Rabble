@@ -278,6 +278,25 @@ export default function Header() {
 
   return (
     <>
+      {/* announcement bar: scrolls away, the header below stays */}
+      <div className="bg-carbon text-alabaster">
+        <div className="mx-auto flex h-9 max-w-7xl items-center justify-between gap-4 px-4 text-[0.65rem] font-semibold uppercase tracking-[0.16em] sm:px-6">
+          <p className="truncate">Free shipping over {formatINR(site.freeShippingOver)} · UPI &amp; COD</p>
+          <nav aria-label="Help" className="hidden items-center gap-5 text-alabaster/70 sm:flex">
+            <Link href="/size-help" className="transition-colors hover:text-alabaster">
+              Size help
+            </Link>
+            <span aria-hidden className="text-alabaster/25">|</span>
+            <Link href="/faq" className="transition-colors hover:text-alabaster">
+              Help
+            </Link>
+            <span aria-hidden className="text-alabaster/25">|</span>
+            <a href={site.whatsapp.url} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-alabaster">
+              WhatsApp
+            </a>
+          </nav>
+        </div>
+      </div>
       <header className={`glass sticky top-0 z-40 transition-[box-shadow,border-color] duration-300 ${scrolled || panelOpen ? "border-b hairline" : "border-b border-transparent"}`}>
         <a href="#main" className="skip-link label">
           Skip to content

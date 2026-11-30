@@ -17,8 +17,6 @@ import { ownHangerFor, photoFor, renderProps } from "./GarmentCutout";
 import SpecSheet from "./SpecSheet";
 import { RACKS, type RackFilter, type RackLineup, type RackPiece } from "@/lib/rack";
 import { collectionHref, formatINR, genderLabel, hasSide } from "@/content/garments";
-import { currentDrop } from "@/content/drops";
-import { site } from "@/content/site";
 import { useCart } from "@/lib/cart";
 
 /* ———————————————————————————— tuning ———————————————————————————— */
@@ -601,7 +599,7 @@ function Rail({ lineup, entrance }: { lineup: RackLineup; entrance: "siblings" |
                     <Link href={collection} className="label link-line mt-4">
                       {audience === "Unisex" ? "Shop the collection" : `Shop all ${audience.toLowerCase()}'s`}
                     </Link>
-                    <p className="serif-note mt-4 text-sm text-steel-deep">
+                    <p className="mt-4 text-xs text-steel-deep">
                       <span className="[@media(hover:none)]:hidden">Hover a hanger · click to flip it · drag to browse</span>
                       <span className="hidden [@media(hover:none)]:inline">Tap a hanger · tap again to flip · swipe to browse</span>
                     </p>
@@ -627,10 +625,6 @@ function Rail({ lineup, entrance }: { lineup: RackLineup; entrance: "siblings" |
             </AnimatePresence>
           </div>
         </div>
-        <p className="micro mx-auto mt-2 max-w-7xl px-4 text-center text-steel-deep sm:px-6">
-          {site.payments.join(" · ")} <span aria-hidden className="mx-1.5 text-carbon/25">|</span> Free shipping over {formatINR(site.freeShippingOver)}{" "}
-          <span aria-hidden className="mx-1.5 text-carbon/25">|</span> {site.returnsWindowDays}-day exchanges
-        </p>
     </>
   );
 }
@@ -650,19 +644,12 @@ const FILTERS: [RackFilter, string][] = [
 export default function GarmentRack() {
   const [filter, setFilter] = useState<RackFilter>("all");
   const [changed, setChanged] = useState(false);
-  const drop = currentDrop();
 
   return (
     <LazyMotion features={loadMotionFeatures}>
       <div className="rack">
         <div className="mx-auto mb-2 grid max-w-7xl items-center gap-2 px-4 sm:px-6 lg:mb-3 lg:grid-cols-[1fr_auto_1fr]">
-          <p className="label flex items-center justify-center gap-2 text-steel-deep lg:justify-start">
-            <span aria-hidden className="size-1.5 rounded-full bg-terracotta" />
-            <span className="text-carbon">
-              {drop.code} — {drop.name}
-            </span>
-            <span aria-hidden className="text-carbon/25">/</span> On the rail now
-          </p>
+          <span aria-hidden className="hidden lg:block" />
           <div role="group" aria-label="Show on the rack" className="flex justify-center gap-2">
             {FILTERS.map(([value, label]) => (
               <button
@@ -680,9 +667,7 @@ export default function GarmentRack() {
               </button>
             ))}
           </div>
-          <p className="serif-note hidden text-right text-base text-steel-deep lg:block">
-            {drop.pieces} pieces for him and her. Printed in Bengaluru.
-          </p>
+          <span aria-hidden className="hidden lg:block" />
         </div>
         <Rail key={filter} lineup={RACKS[filter]} entrance={changed ? "all" : "siblings"} />
       </div>

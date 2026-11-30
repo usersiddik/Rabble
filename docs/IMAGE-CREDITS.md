@@ -4,7 +4,7 @@ Every photograph on the site is from [Unsplash](https://unsplash.com) under the 
 
 - `tee-*-front` / `tee-*-back` cutouts are **mockups**: RABBLE's own artwork placed on real blank-tee photos (background removed). The credit is the blank's photo.
 - `dress-marigold` is a background-removed cutout of a shop-mannequin photo.
-- Product photos (`tee-*`, `dress-*`) show the actual garment the sample listing describes; editorial photos (`showcase-*`, `women-*`, `crowd-*`, `printing-*`, `lb-*`) are mood images and are never presented as a specific product.
+- Product photos (`tee-*`, `dress-*`) show the actual garment the sample listing describes; editorial photos (`hero-*`, `showcase-*`, `women-*`, `crowd-*`, `printing-*`, `lb-*`) are mood images and are never presented as a specific product.
 - The people in these photos have not endorsed RABBLE. Replace them with your own shoot before launch.
 
 To replace a picture, put the new file in `public/images/` under the same name and update its entry in `content/photos.ts` (size, alt, credit).
@@ -21,6 +21,8 @@ To replace a picture, put the new file in `public/images/` under the same name a
 | `dress-red-floral` | photo | [woman-standing-in-front-of-white-wall-sg_gRhbYXhc](https://unsplash.com/photos/woman-standing-in-front-of-white-wall-sg_gRhbYXhc) |
 | `dress-terracotta` | photo | [6_LidIGnJqU](https://unsplash.com/photos/6_LidIGnJqU) |
 | `dress-terracotta-back` | photo | [LVOJU0oCDFA](https://unsplash.com/photos/LVOJU0oCDFA) |
+| `hero-her` | cutout | [person-in-tie-dye-shirt-and-black-pants-on-white-background-y8JrDRdwO0M](https://unsplash.com/photos/person-in-tie-dye-shirt-and-black-pants-on-white-background-y8JrDRdwO0M) |
+| `hero-him` | cutout | [a-man-standing-with-his-hands-in-his-pockets-NgjJZ31c9_I](https://unsplash.com/photos/a-man-standing-with-his-hands-in-his-pockets-NgjJZ31c9_I) |
 | `lb-saree` | photo | [woman-in-red-and-white-dress-holding-wheat-B8IidBHe2M0](https://unsplash.com/photos/woman-in-red-and-white-dress-holding-wheat-B8IidBHe2M0) |
 | `lb-smile` | photo | [FTrGeAy0RW4](https://unsplash.com/photos/FTrGeAy0RW4) |
 | `lb-street` | photo | [young-man-in-white-t-shirt-and-sunglasses-leans-against-wall-PZc5fc_uk-M](https://unsplash.com/photos/young-man-in-white-t-shirt-and-sunglasses-leans-against-wall-PZc5fc_uk-M) |

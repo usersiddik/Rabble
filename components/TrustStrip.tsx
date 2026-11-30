@@ -1,55 +1,70 @@
-import Reveal from "./Reveal";
-import { garments } from "@/content/garments";
+import { formatINR } from "@/content/garments";
 import { site } from "@/content/site";
 
-const range = (values: number[]) => {
-  const lo = Math.min(...values);
-  const hi = Math.max(...values);
-  return lo === hi ? `${lo}` : `${lo}–${hi}`;
-};
+const icon = (d: React.ReactNode) => (
+  <svg viewBox="0 0 24 24" className="size-6 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    {d}
+  </svg>
+);
 
-/** How it's made and how it ships — four numbered notes. Every number comes from the catalogue or site facts. */
+/** Four promises in one quiet row — every fact comes from `content/site.ts`. */
 export default function TrustStrip() {
-  const teeGsm = range(garments.filter((g) => g.print && g.gsm).map((g) => g.gsm!));
-
   const points = [
     {
-      title: `Cotton tees, ${teeGsm} GSM`,
-      body: "Oversized and classic for men; oversized and baby tees for women. Printed front, back or both.",
+      title: "Pan-India delivery",
+      line: `Free over ${formatINR(site.freeShippingOver)} · metros in ${site.deliveryMetroDays} days`,
+      icon: icon(
+        <>
+          <path d="M3 7h11v9H3zM14 10h4l3 3v3h-7" />
+          <circle cx="7" cy="17.5" r="1.6" />
+          <circle cx="17" cy="17.5" r="1.6" />
+        </>,
+      ),
     },
     {
-      title: "Printed in Bengaluru",
-      body: "Designed and printed on our own press in Bengaluru, then packed and shipped from here.",
+      title: `${site.returnsWindowDays}-day exchanges`,
+      line: "Swap sizes over WhatsApp",
+      icon: icon(
+        <>
+          <path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3" />
+          <path d="M18 3v4h-4M6 21v-4h4" />
+        </>,
+      ),
     },
     {
-      title: "Your art, printed",
-      body: "Custom tees from a single piece: upload the design, see it on the tee, get a proof before anything is printed.",
+      title: "Pay how you like",
+      line: site.payments.join(" · "),
+      icon: icon(
+        <>
+          <rect x="3" y="6" width="18" height="12" rx="1.5" />
+          <path d="M3 10h18M7 15h3" />
+        </>,
+      ),
     },
     {
-      title: `UPI, COD & ${site.returnsWindowDays}-day exchanges`,
-      body: `Pay how you like, free shipping over ₹${site.freeShippingOver.toLocaleString("en-IN")}, and swap sizes over WhatsApp — no ticket, no interrogation.`,
+      title: `Printed in ${site.city}`,
+      line: "Custom tees from one piece",
+      icon: icon(
+        <>
+          <path d="M8 4 4 6.5 5.5 10 8 9v11h8V9l2.5 1L20 6.5 16 4a4 4 0 0 1-8 0z" />
+        </>,
+      ),
     },
   ];
 
   return (
-    <section className="border-y hairline bg-alabaster" aria-labelledby="trust-heading">
-      <h2 id="trust-heading" className="sr-only">
-        How Rabble is made and shipped
-      </h2>
-      <ol className="mx-auto grid max-w-7xl grid-cols-1 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
-        {points.map((p, i) => (
-          <Reveal
-            as="li"
-            key={p.title}
-            delay={i * 70}
-            className={`border-b hairline py-7 last:border-b-0 sm:py-10 sm:pr-8 lg:border-b-0 lg:pl-6 lg:first:pl-0 ${i > 0 ? "lg:border-l" : ""} ${i % 2 ? "sm:pl-6 sm:border-l" : ""} ${i < 2 ? "sm:border-b lg:border-b-0" : "sm:border-b-0"}`}
-          >
-            <span className="price-light tabular block text-3xl text-carbon/25">{String(i + 1).padStart(2, "0")}</span>
-            <h3 className="mt-4 text-sm font-semibold leading-snug">{p.title}</h3>
-            <p className="mt-2 max-w-xs text-xs leading-relaxed text-steel-deep">{p.body}</p>
-          </Reveal>
+    <section aria-label="Delivery, exchanges and payment" className="border-y hairline bg-alabaster-2">
+      <ul className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-4 py-8 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
+        {points.map((p) => (
+          <li key={p.title} className="flex items-center gap-4">
+            {p.icon}
+            <span>
+              <span className="label block text-carbon">{p.title}</span>
+              <span className="mt-0.5 block text-xs text-steel-deep">{p.line}</span>
+            </span>
+          </li>
         ))}
-      </ol>
+      </ul>
     </section>
   );
 }

@@ -25,16 +25,6 @@ export const site = {
   payments: ["UPI", "Cards", "Netbanking", "COD"] as const,
 } as const;
 
-export const ticker = [
-  "Drop 01 is live",
-  "Graphic tees — men & women",
-  "Dresses for her",
-  "Custom tees — your art, our press",
-  "UPI · Cards · COD",
-  "Free shipping over ₹1,999",
-  "Designed in India",
-];
-
 export const nav = {
   /** the header's direct links; "Collections" sits between them as a panel */
   primary: [
