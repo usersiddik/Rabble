@@ -1,7 +1,7 @@
 import { join } from "node:path";
 import sharp from "sharp";
 import { ogImage, OG_SIZE } from "@/lib/og";
-import { formatINR, garments, getGarment } from "@/content/garments";
+import { formatINR, garments, genderLabel, getGarment } from "@/content/garments";
 import { photo, type PhotoId } from "@/content/photos";
 
 export const alt = "RABBLE garment";
@@ -36,10 +36,9 @@ export default async function Image({ params }: { params: Promise<{ slug: string
     kicker: waitlist ? "Drop 02 — waitlist" : "Drop 01 — live",
     title: g.name,
     note: g.color,
-    meta: `${formatINR(g.price)} · ${g.category} · ${g.gender === "women" ? "Women" : "Men"}`,
+    meta: `${formatINR(g.price)} · ${g.category} · ${genderLabel(g)}`,
     tone: waitlist ? "dark" : "light",
     art: src ? (
-      // eslint-disable-next-line @next/next/no-img-element -- satori renders plain <img>
       <img src={src} width={340} height={440} alt="" style={{ borderRadius: framed ? 18 : 0, objectFit: framed ? "cover" : "contain" }} />
     ) : (
       <div style={{ display: "flex", width: 300, height: 380, borderRadius: 24, background: g.art.colors.body }} />

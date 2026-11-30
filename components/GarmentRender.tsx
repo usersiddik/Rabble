@@ -67,6 +67,8 @@ export interface GarmentRenderProps {
   print?: Placement;
   /** optional transparent cutout photo for this view */
   image?: string;
+  /** the cutout was photographed on its own hanger: hang it by that hook, draw no hanger */
+  ownHanger?: boolean;
   tag?: string;
   tagTone?: TagTone;
   /** draw the hanger (off for thumbnails) */
@@ -513,6 +515,8 @@ function Details({ kind, s, isBack, body, shade, detail }: { kind: GarmentKind; 
 
 /** where a photographic cutout sits: its top edge (the collar) just under the hanger bar */
 const PHOTO_BOX = { x: 8, y: 74, width: 284, height: 352 } as const;
+/** a cutout with its own hanger: the top of its hook at the rail (y≈14) */
+const PHOTO_BOX_HUNG = { x: 4, y: 6, width: 292, height: 426 } as const;
 
 export default function GarmentRender({
   kind,
@@ -523,6 +527,7 @@ export default function GarmentRender({
   ink = "#111111",
   print,
   image,
+  ownHanger = false,
   tag,
   tagTone = "carbon",
   hanger = true,
@@ -563,10 +568,10 @@ export default function GarmentRender({
         <g>
           <defs>
             <mask id={`${uid}-alpha`} style={{ maskType: "alpha" }}>
-              <image href={image} {...PHOTO_BOX} preserveAspectRatio="xMidYMin meet" />
+              <image href={image} {...(ownHanger ? PHOTO_BOX_HUNG : PHOTO_BOX)} preserveAspectRatio="xMidYMin meet" />
             </mask>
           </defs>
-          <image href={image} {...PHOTO_BOX} preserveAspectRatio="xMidYMin meet" />
+          <image href={image} {...(ownHanger ? PHOTO_BOX_HUNG : PHOTO_BOX)} preserveAspectRatio="xMidYMin meet" />
           <rect x="0" y="0" width="300" height="440" fill="url(#gr-light)" mask={`url(#${uid}-alpha)`} opacity="0.6" />
           {sideShade && <rect className="garment-side-shade" x="0" y="0" width="300" height="440" fill="url(#gr-side)" mask={`url(#${uid}-alpha)`} />}
         </g>
@@ -616,7 +621,7 @@ export default function GarmentRender({
         </g>
       )}
 
-      {hanger && <Hanger />}
+      {hanger && !(image && ownHanger) && <Hanger />}
       {tag && view !== "side" && <NeckTag text={tag} tone={tagTone} />}
     </svg>
   );

@@ -5,31 +5,35 @@ import CollectionView from "@/components/CollectionView";
 import JsonLd from "@/components/JsonLd";
 import { byGender, newArrivals, type Garment } from "@/content/garments";
 import { site } from "@/content/site";
+import type { PhotoId } from "@/content/photos";
 
 interface CollectionConfig {
   title: string;
   tagline: string;
   blurb: string;
   garments: () => Garment[];
+  cover?: { id: PhotoId; position?: string };
 }
 
 const COLLECTIONS: Record<string, CollectionConfig> = {
   men: {
     title: "Men",
     tagline: "Make a scene.",
-    blurb: "Heavyweight basics and louder outerwear, screen printed in small runs. Everything here goes with everything else — that's the whole trick.",
+    blurb: "Printed tees, oversized and classic, with something to say on the front, the back or both. Everything here goes with everything else — that's the whole trick.",
     garments: () => byGender("men"),
+    cover: { id: "men-cover", position: "50% 40%" },
   },
   women: {
     title: "Women",
     tagline: "Start something.",
-    blurb: "Pieces with volume, colour and somewhere to be. Cropped hoods, boxy tees, back prints that sit where a ponytail ends.",
+    blurb: "Dresses from our partner label, printed tees cut for her — oversized, baby and everything between. Pieces with colour and somewhere to be.",
     garments: () => byGender("women"),
+    cover: { id: "women-cover", position: "50% 35%" },
   },
   "new-arrivals": {
     title: "New arrivals",
     tagline: "Fresh off the rack.",
-    blurb: "Everything from Drop 01, newest first, with Drop 02 on the way. One-run prints retire when they sell through — hesitation is expensive.",
+    blurb: "Everything from Drop 01, newest first, with Drop 02 on the way. Small drops sell through — hesitation is expensive.",
     garments: () => newArrivals(),
   },
 };
@@ -89,7 +93,7 @@ async function Collection({ params }: { params: Promise<{ collection: string }> 
   return (
     <>
       <JsonLd data={listLd} />
-      <CollectionView title={config.title} tagline={config.tagline} blurb={config.blurb} garments={items} />
+      <CollectionView title={config.title} tagline={config.tagline} blurb={config.blurb} garments={items} cover={config.cover} />
     </>
   );
 }

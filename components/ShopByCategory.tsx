@@ -13,7 +13,7 @@ function rows() {
   for (const gender of ["men", "women"] as const) {
     const order = gender === "women" ? ["Dresses", ...categories.filter((c) => c !== "Dresses")] : categories;
     for (const category of order) {
-      const items = live.filter((g) => g.gender === gender && g.category === category);
+      const items = live.filter((g) => (g.gender === gender || g.gender === "unisex") && g.category === category);
       if (items.length) out.push({ gender, category: category as (typeof categories)[number], items });
     }
   }

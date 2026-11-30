@@ -40,7 +40,8 @@ export const sections: ManifestoSection[] = [
       "Then we print it ourselves, in Bengaluru, on cotton that's worth printing on — and if you've got something to say, we'll print yours too.",
     ],
     pullQuote: "The artwork decides, not a template.",
-    pieces: ["reprint-tee-01", "static-hoodie"],
+    pieces: ["reprint-tee-01", "static-tee"],
+    photos: ["printing-proof", "printing-heat"],
   },
   {
     id: "boutique",
@@ -52,7 +53,8 @@ export const sections: ManifestoSection[] = [
       "Boutique also means you can reach us. The person answering WhatsApp has handled the garment you're asking about.",
     ],
     pullQuote: "Small enough to mean it. Quick enough to keep up.",
-    pieces: ["oat-crew", "loud-minority-crew"],
+    pieces: ["loud-minority-tee", "low-volume-tee"],
+    photos: ["crowd-friends", "printing-press"],
     tone: "dark",
   },
   {
@@ -65,7 +67,8 @@ export const sections: ManifestoSection[] = [
       "Prices are inclusive of GST, and they're the same whether you're in Indiranagar or Imphal.",
     ],
     pullQuote: "The same price in Indiranagar and Imphal.",
-    pieces: ["sunstrike-crop-hood", "open-invite-tee"],
+    pieces: ["marigold-kurta-dress", "precision-tee"],
+    photos: ["women-3", "men-cover"],
   },
 ];
 

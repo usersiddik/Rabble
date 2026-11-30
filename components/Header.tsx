@@ -13,7 +13,7 @@ import SearchOverlay from "./SearchOverlay";
 import Wordmark from "./Wordmark";
 
 const count = (gender: "men" | "women", category?: string) =>
-  garments.filter((g) => g.gender === gender && g.status === "live" && (!category || g.category === category)).length;
+  garments.filter((g) => (g.gender === gender || g.gender === "unisex") && g.status === "live" && (!category || g.category === category)).length;
 
 const landsOn = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
 

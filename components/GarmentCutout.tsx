@@ -38,6 +38,12 @@ export function cutoutFor(garment: Garment, view: GarmentView): PhotoId | undefi
   return view === "front" ? garment.frontImage : view === "back" ? garment.backImage : undefined;
 }
 
+/** Whether the cutout for a view was photographed on its own hanger. */
+export function ownHangerFor(garment: Garment, view: GarmentView): boolean {
+  const id = cutoutFor(garment, view);
+  return id ? photo(id).hanger : false;
+}
+
 /** The cutout's URL for a view (the rack draws it inside its own SVG). */
 export function photoFor(garment: Garment, view: GarmentView): string | undefined {
   const id = cutoutFor(garment, view);
@@ -68,6 +74,7 @@ export default function GarmentCutout({
     <GarmentRender
       {...renderProps(garment, view)}
       image={id ? photo(id).src : undefined}
+      ownHanger={id ? photo(id).hanger : false}
       hanger={hanger}
       tag={tag}
       tagTone={tagTone}

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import GarmentCutout from "./GarmentCutout";
 import { PlusIcon } from "./SpecSheet";
-import { formatINR, getGarment, hasSide, liveGarments, type Garment } from "@/content/garments";
+import { formatINR, genderLabel, getGarment, hasSide, liveGarments, type Garment } from "@/content/garments";
 
 const QuickView = dynamic(() => import("./QuickView"), { ssr: false });
 
@@ -91,7 +91,7 @@ export default function BackPrintFeature() {
           <div className="order-2 lg:order-1" aria-live="polite" aria-atomic="true">
             <div key={g.slug}>
               <p className="copy-in label text-steel-deep">
-                {g.gender === "women" ? "Women" : "Men"} <span aria-hidden className="text-carbon/25">/</span> {g.category}
+                {genderLabel(g)} <span aria-hidden className="text-carbon/25">/</span> {g.category}
               </p>
               <h3 className="copy-in title-light mt-3 text-[2.5rem] sm:text-5xl xl:text-[3.5rem]" style={{ "--copy-delay": "60ms" } as React.CSSProperties}>
                 {g.name}

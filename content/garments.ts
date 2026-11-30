@@ -1,46 +1,36 @@
 /**
- * The catalogue. Typed so real products drop in later without touching components.
+ * The catalogue. Typed so real products drop in without touching components.
  *
- * Every garment carries:
- *  - `art`         the procedural studio render (drawn by <GarmentRender />)
- *  - `frontImage`, `backImage`, `sidePreview`
- *                  optional photography slots. When present, <GarmentCutout /> renders
- *                  the photo instead of the illustration — nothing else changes.
- *  - `print`       the print spec block shown on the product page (ink, GSM, placement in cm)
+ * ⚠ SAMPLE CATALOGUE — names, prices, fabrics and descriptions are placeholders written
+ *   around stock photographs, so the store can be designed and tested. Replace them with
+ *   the real pieces (and the photos with RABBLE's own shoot) before launch.
+ *
+ * Two lines:
+ *  - printed tees for men, women and both (`gender: "unisex"` shows in both collections)
+ *  - dresses for women (from a partner label — `partner: true`)
+ *
+ * Images (keys into `content/photos.ts`):
+ *  - `frontImage` / `backImage`: transparent cutouts of the piece — the rack, stages and cards hang these
+ *  - `photo`: a full-frame photograph of the piece (e.g. a dress on a model) when there's no cutout
+ *  - `gallery`: more photographs of the same piece
+ *  `art` stays as the swatch colour and the drawn fallback.
  */
 
 import type { GarmentColors, GarmentKind } from "@/components/GarmentRender";
+import type { PhotoId } from "./photos";
 
-export type Gender = "men" | "women" | "all";
-export type Category = "Tees" | "Sweats & Hoods" | "Jackets";
+export type Gender = "men" | "women" | "unisex";
+export type Category = "Oversized Tees" | "Classic Tees" | "Baby Tees" | "Dresses";
 export type GarmentStatus = "live" | "waitlist" | "sold-out";
 export type Side = "front" | "back";
 
-/** The artwork that goes on the garment. Rendered by <GarmentRender /> when there's no photography. */
-export type PrintMark =
-  | { type: "wordmark"; text: string }
-  | { type: "lines"; lines: string[] }
-  | { type: "bars"; seed: number }
-  | { type: "stamp"; text: string };
-
-export interface Placement {
-  mark: PrintMark;
-  position: "chest-left" | "chest-center" | "upper-back" | "full-back" | "nape";
-  widthCm: number;
-  heightCm: number;
-  /** distance from the collar seam to the top of the print */
-  fromCollarCm: number;
-}
-
-export interface PrintSpec {
-  method: "Water-based screen print" | "Discharge screen print" | "Plastisol screen print";
-  inkName: string;
-  /** hex used by the illustration */
-  inkHex: string;
-  gsm: number;
-  fabric: string;
-  front?: Placement;
-  back?: Placement;
+/** How a tee's artwork goes on, in words. */
+export interface PrintInfo {
+  method: string;
+  /** where it sits: "Front", "Full back", "Left chest" */
+  placements: string[];
+  /** one line about the artwork */
+  artwork?: string;
 }
 
 export interface Garment {
@@ -54,15 +44,21 @@ export interface Garment {
   /** drop chapter */
   drop: 1 | 2;
   status: GarmentStatus;
-  /** pieces printed in this run */
-  runSize: number;
   /** ordering within the catalogue: higher = newer */
   order: number;
   art: { kind: GarmentKind; colors: GarmentColors };
-  frontImage?: string;
-  backImage?: string;
-  sidePreview?: string;
-  print: PrintSpec;
+  frontImage?: PhotoId;
+  backImage?: PhotoId;
+  photo?: PhotoId;
+  /** CSS object-position for `photo` when it's cropped */
+  photoFocus?: string;
+  gallery?: PhotoId[];
+  fabric: string;
+  gsm?: number;
+  /** printed tees */
+  print?: PrintInfo;
+  /** made by the partner label (the dresses) */
+  partner?: boolean;
   description: string;
   fit: string;
   sizes: string[];
@@ -71,442 +67,509 @@ export interface Garment {
 }
 
 const APPAREL = ["XS", "S", "M", "L", "XL", "XXL"];
+const WOMEN = ["XS", "S", "M", "L", "XL"];
 
-const INK = {
-  alabaster: { inkName: "Alabaster", inkHex: "#f6f5f0" },
-  carbon: { inkName: "Carbon", inkHex: "#111111" },
-  terracotta: { inkName: "Terracotta", inkHex: "#b0451f" },
-  cobalt: { inkName: "Cobalt", inkHex: "#1f3fd9" },
-} as const;
-
-const JERSEY_240 = "100% combed cotton jersey, 240 GSM, pre-shrunk";
-const JERSEY_220 = "100% combed cotton jersey, 220 GSM, enzyme washed";
-const FLEECE_450 = "80% cotton / 20% recycled polyester brushed fleece, 450 GSM";
-const TERRY_400 = "100% cotton loopback terry, 400 GSM, garment dyed";
-const TERRY_380 = "100% cotton French terry, 380 GSM, garment dyed";
-const DENIM_14 = "100% cotton 14 oz denim, unwashed";
-const NYLON = "Matte nylon shell, recycled fill, 2-way zip";
+const DIGITAL = "Full-colour digital print";
+const JERSEY = "Combed cotton jersey";
 
 export const garments: Garment[] = [
-  /* ————————————————————— Drop 01 · live ————————————————————— */
+  /* ————————————————— printed tees · RABBLE artwork (mockups on real blanks) ————————————————— */
   {
-    slug: "static-hoodie",
-    name: "Static Hoodie",
-    color: "Heather Grey",
-    price: 2699,
-    compareAt: 3399,
-    category: "Sweats & Hoods",
-    gender: "men",
+    slug: "reprint-tee-01",
+    name: "Reprint Tee 01",
+    color: "White / Cobalt",
+    price: 799,
+    category: "Classic Tees",
+    gender: "unisex",
     drop: 1,
     status: "live",
-    runSize: 300,
-    order: 1,
-    art: { kind: "hoodie", colors: { body: "#aeaca5", shade: "#8f8d86" } },
-    print: {
-      method: "Water-based screen print",
-      ...INK.carbon,
-      gsm: 450,
-      fabric: FLEECE_450,
-      front: { mark: { type: "bars", seed: 7 }, position: "chest-left", widthCm: 8, heightCm: 3, fromCollarCm: 9 },
-      back: { mark: { type: "bars", seed: 7 }, position: "full-back", widthCm: 30, heightCm: 12, fromCollarCm: 14 },
-    },
-    description:
-      "The hoodie you reach for without thinking. A small signal on the chest, the whole broadcast across the back. 450 GSM brushed fleece, dropped shoulders, a hood that actually stays up.",
-    fit: "Relaxed. Drops one size roomier than standard — size down for a closer fit.",
+    order: 30,
+    art: { kind: "tee", colors: { body: "#f4f4f1", shade: "#dcdcd6" } },
+    frontImage: "tee-reprint-front",
+    backImage: "tee-reprint-back",
+    fabric: JERSEY,
+    gsm: 220,
+    print: { method: DIGITAL, placements: ["Left chest", "Full back"], artwork: "A stamp the size of a coaster on the chest. Three letters the size of a billboard on the back." },
+    description: "First in the Reprint series. A cobalt stamp on the chest, RBL across the back in letters you can read from the next platform over.",
+    fit: "Classic. Regular through the body, true to size.",
     sizes: APPAREL,
-    badge: "sale",
+    badge: "new",
+  },
+  {
+    slug: "static-tee",
+    name: "Static Tee",
+    color: "White / Terracotta",
+    price: 749,
+    category: "Oversized Tees",
+    gender: "unisex",
+    drop: 1,
+    status: "live",
+    order: 31,
+    art: { kind: "tee", colors: { body: "#f1f1ee", shade: "#d8d8d2" } },
+    frontImage: "tee-static-front",
+    backImage: "tee-static-back",
+    fabric: JERSEY,
+    gsm: 240,
+    print: { method: DIGITAL, placements: ["Chest", "Full back"], artwork: "The noise motif — a small signal on the chest, the whole broadcast across the back." },
+    description: "The tee you reach for without thinking. A strip of static on the chest, the whole broadcast across the back in terracotta.",
+    fit: "Oversized. Dropped shoulder and a boxy body — take your usual size.",
+    sizes: APPAREL,
+    badge: "new",
+  },
+  {
+    slug: "loud-minority-tee",
+    name: "Loud Minority Tee",
+    color: "Black",
+    price: 849,
+    category: "Oversized Tees",
+    gender: "unisex",
+    drop: 1,
+    status: "live",
+    order: 22,
+    art: { kind: "tee", colors: { body: "#161616", shade: "#0a0a0a" } },
+    frontImage: "tee-loud-front",
+    backImage: "tee-loud-back",
+    fabric: JERSEY,
+    gsm: 240,
+    print: { method: DIGITAL, placements: ["Chest", "Full back"], artwork: "Two words across the shoulders, in alabaster on black." },
+    description: "Three letters on the chest, two words across the back. For the many who'd rather not be quiet about it.",
+    fit: "Oversized. Dropped shoulder and a boxy body — take your usual size.",
+    sizes: APPAREL,
   },
   {
     slug: "low-volume-tee",
     name: "Low Volume Tee",
-    color: "Carbon",
-    price: 1299,
-    category: "Tees",
-    gender: "men",
+    color: "Sky Marl",
+    price: 699,
+    category: "Classic Tees",
+    gender: "unisex",
     drop: 1,
     status: "live",
-    runSize: 400,
-    order: 2,
-    art: { kind: "tee", colors: { body: "#1c1c1c", shade: "#0d0d0d" } },
-    print: {
-      method: "Discharge screen print",
-      ...INK.alabaster,
-      gsm: 240,
-      fabric: JERSEY_240,
-      front: { mark: { type: "lines", lines: ["RBL"] }, position: "chest-left", widthCm: 4, heightCm: 1.5, fromCollarCm: 8 },
-      back: { mark: { type: "lines", lines: ["LOW", "VOLUME"] }, position: "upper-back", widthCm: 12, heightCm: 5, fromCollarCm: 6 },
-    },
-    description:
-      "The quietest thing we make. A three-letter whisper on the chest, a two-word statement between the shoulder blades. Boxy, heavyweight, and the tee everything else gets layered over.",
-    fit: "Boxy, cropped slightly at the hem. True to size.",
-    sizes: APPAREL,
-  },
-  {
-    slug: "low-volume-tee-alabaster",
-    name: "Low Volume Tee",
-    color: "Alabaster",
-    price: 1299,
-    category: "Tees",
-    gender: "women",
-    drop: 1,
-    status: "live",
-    runSize: 400,
-    order: 3,
-    art: { kind: "tee", colors: { body: "#f1efe8", shade: "#d9d6cc" } },
-    print: {
-      method: "Water-based screen print",
-      ...INK.carbon,
-      gsm: 240,
-      fabric: JERSEY_240,
-      front: { mark: { type: "lines", lines: ["RBL"] }, position: "chest-left", widthCm: 4, heightCm: 1.5, fromCollarCm: 8 },
-      back: { mark: { type: "lines", lines: ["LOW", "VOLUME"] }, position: "upper-back", widthCm: 12, heightCm: 5, fromCollarCm: 6 },
-    },
-    description:
-      "Same heavyweight tee, cut for her. Boxy through the body, clean at the neck, and the back print sits exactly where a ponytail ends.",
-    fit: "Boxy, slightly cropped. True to size.",
-    sizes: APPAREL,
-  },
-  {
-    slug: "reprint-tee-01",
-    name: "Reprint Tee 01",
-    color: "Bone / Cobalt",
-    price: 1599,
-    category: "Tees",
-    gender: "men",
-    drop: 1,
-    status: "live",
-    runSize: 250,
-    order: 9,
-    art: { kind: "tee", colors: { body: "#e8e0cd", shade: "#cfc5ac" } },
-    print: {
-      method: "Water-based screen print",
-      ...INK.cobalt,
-      gsm: 220,
-      fabric: JERSEY_220,
-      front: { mark: { type: "stamp", text: "RABBLE · ONE RUN · 01" }, position: "chest-left", widthCm: 7, heightCm: 7, fromCollarCm: 7 },
-      back: { mark: { type: "wordmark", text: "RBL" }, position: "full-back", widthCm: 32, heightCm: 16, fromCollarCm: 12 },
-    },
-    description:
-      "First in a series of one-run prints. A stamp on the chest, three letters the size of a billboard across the back. When these sell through, the screens are destroyed. No restocks, no apologies.",
-    fit: "Regular with room through the chest. True to size.",
-    sizes: APPAREL,
-    badge: "new",
-  },
-  {
-    slug: "oat-crew",
-    name: "Oat Crew",
-    color: "Oat",
-    price: 2299,
-    category: "Sweats & Hoods",
-    gender: "men",
-    drop: 1,
-    status: "live",
-    runSize: 300,
-    order: 4,
-    art: { kind: "crew", colors: { body: "#ddd3bd", shade: "#c2b79d" } },
-    print: {
-      method: "Water-based screen print",
-      ...INK.terracotta,
-      gsm: 400,
-      fabric: TERRY_400,
-      front: { mark: { type: "lines", lines: ["RABBLE", "BLR · 2026"] }, position: "chest-center", widthCm: 14, heightCm: 5, fromCollarCm: 10 },
-      back: { mark: { type: "bars", seed: 3 }, position: "upper-back", widthCm: 18, heightCm: 6, fromCollarCm: 7 },
-    },
-    description:
-      "A crewneck in the colour of a slow morning, with terracotta ink that gets softer every wash. Heavy loopback terry, raglan sleeves, and the city on the chest.",
-    fit: "Relaxed with a cinched hem. True to size.",
-    sizes: APPAREL,
-  },
-  {
-    slug: "second-shift-trucker",
-    name: "Second Shift Trucker",
-    color: "Indigo",
-    price: 3799,
-    category: "Jackets",
-    gender: "men",
-    drop: 1,
-    status: "live",
-    runSize: 150,
-    order: 10,
-    art: { kind: "trucker", colors: { body: "#2e3f63", shade: "#1f2c48", detail: "#b78e5a" } },
-    print: {
-      method: "Plastisol screen print",
-      ...INK.alabaster,
-      gsm: 475,
-      fabric: DENIM_14,
-      back: { mark: { type: "lines", lines: ["SECOND", "SHIFT"] }, position: "full-back", widthCm: 30, heightCm: 14, fromCollarCm: 13 },
-    },
-    description:
-      "A 14 oz denim trucker with a corduroy collar and two words across the back for the hours after the workday ends. Breaks in like a rumour — slowly, then everywhere.",
-    fit: "Classic trucker, squared through the shoulder. Size up to layer over knits.",
-    sizes: APPAREL,
-    badge: "new",
-  },
-  {
-    slug: "half-day-bomber",
-    name: "Half Day Bomber",
-    color: "Clay",
-    price: 3499,
-    category: "Jackets",
-    gender: "men",
-    drop: 1,
-    status: "live",
-    runSize: 120,
-    order: 8,
-    art: { kind: "bomber", colors: { body: "#b06c43", shade: "#8e5431" } },
-    print: {
-      method: "Plastisol screen print",
-      ...INK.alabaster,
-      gsm: 180,
-      fabric: NYLON,
-      front: { mark: { type: "lines", lines: ["½"] }, position: "chest-left", widthCm: 3, heightCm: 3, fromCollarCm: 9 },
-      back: { mark: { type: "stamp", text: "HALF DAY · RABBLE · BLR" }, position: "upper-back", widthCm: 16, heightCm: 16, fromCollarCm: 8 },
-    },
-    description:
-      "A matte nylon bomber in burnt clay with a stamp between the shoulders. Light enough for October, loud enough for the group photo.",
-    fit: "Cropped at the hip, full through the body. True to size.",
-    sizes: APPAREL,
-    badge: "low-stock",
-    stockNote: "Only 3 left",
-  },
-  {
-    slug: "sunstrike-crop-hood",
-    name: "Sunstrike Crop Hood",
-    color: "Turmeric",
-    price: 2899,
-    category: "Sweats & Hoods",
-    gender: "women",
-    drop: 1,
-    status: "live",
-    runSize: 200,
-    order: 10,
-    art: { kind: "cropped-hoodie", colors: { body: "#e9c05c", shade: "#caa041" } },
-    print: {
-      method: "Water-based screen print",
-      ...INK.carbon,
-      gsm: 380,
-      fabric: TERRY_380,
-      front: { mark: { type: "lines", lines: ["SUN", "STRIKE"] }, position: "chest-center", widthCm: 10, heightCm: 5, fromCollarCm: 9 },
-      back: { mark: { type: "wordmark", text: "SUNSTRIKE" }, position: "full-back", widthCm: 28, heightCm: 6, fromCollarCm: 12 },
-    },
-    description:
-      "A cropped hood in full-volume turmeric. Two words on the chest, one long one across the back. Own the courtyard.",
-    fit: "Cropped, relaxed through the shoulder. True to size.",
-    sizes: APPAREL,
-    badge: "new",
-  },
-  {
-    slug: "loud-minority-crew",
-    name: "Loud Minority Crew",
-    color: "Terracotta",
-    price: 2299,
-    category: "Sweats & Hoods",
-    gender: "women",
-    drop: 1,
-    status: "live",
-    runSize: 200,
-    order: 6,
-    art: { kind: "crew", colors: { body: "#b0451f", shade: "#8f3717" } },
-    print: {
-      method: "Water-based screen print",
-      ...INK.alabaster,
-      gsm: 400,
-      fabric: TERRY_400,
-      front: { mark: { type: "lines", lines: ["LOUD"] }, position: "chest-left", widthCm: 6, heightCm: 2, fromCollarCm: 8 },
-      back: { mark: { type: "lines", lines: ["LOUD", "MINORITY"] }, position: "full-back", widthCm: 28, heightCm: 12, fromCollarCm: 14 },
-    },
-    description:
-      "A crewneck in our terracotta for people with opinions. One word on the chest, two across the back. Warm enough to outlast the argument.",
-    fit: "Regular with a cinched hem. True to size.",
-    sizes: APPAREL,
-  },
-  {
-    slug: "open-invite-tee",
-    name: "Open Invite Tee",
-    color: "Cobalt",
-    price: 1499,
-    category: "Tees",
-    gender: "women",
-    drop: 1,
-    status: "live",
-    runSize: 300,
-    order: 5,
-    art: { kind: "tee", colors: { body: "#1f3fd9", shade: "#162fa8" } },
-    print: {
-      method: "Water-based screen print",
-      ...INK.alabaster,
-      gsm: 240,
-      fabric: JERSEY_240,
-      front: { mark: { type: "stamp", text: "OPEN INVITE · RABBLE" }, position: "chest-left", widthCm: 6, heightCm: 6, fromCollarCm: 7 },
-      back: { mark: { type: "bars", seed: 11 }, position: "upper-back", widthCm: 20, heightCm: 7, fromCollarCm: 7 },
-    },
-    description:
-      "Cobalt jersey with an alabaster stamp. The tee that says yes before you do. Boxy, heavyweight, pockets of noise across the shoulders.",
-    fit: "Boxy, slightly cropped. True to size.",
+    order: 20,
+    art: { kind: "tee", colors: { body: "#a9bdd1", shade: "#8ea3b8" } },
+    frontImage: "tee-low-front",
+    backImage: "tee-low-back",
+    fabric: JERSEY,
+    gsm: 180,
+    print: { method: DIGITAL, placements: ["Chest", "Upper back"], artwork: "A three-letter whisper on the chest, a two-word statement between the shoulder blades." },
+    description: "The quietest thing we make. A whisper on the chest, a statement between the shoulder blades, on soft marl that gets better every wash.",
+    fit: "Classic. Regular through the body, true to size.",
     sizes: APPAREL,
   },
 
-  /* ————————————————————— Drop 02 · waitlist ————————————————————— */
+  /* ————————————————— printed tees · men ————————————————— */
   {
-    slug: "static-hoodie-cobalt",
-    name: "Static Hoodie",
-    color: "Cobalt",
-    price: 2899,
-    category: "Sweats & Hoods",
+    slug: "burn-your-problems-tee",
+    name: "Burn Your Problems Tee",
+    color: "White",
+    price: 799,
+    category: "Oversized Tees",
     gender: "men",
-    drop: 2,
-    status: "waitlist",
-    runSize: 240,
-    order: 20,
-    art: { kind: "hoodie", colors: { body: "#1f3fd9", shade: "#162fa8" } },
-    print: {
-      method: "Water-based screen print",
-      ...INK.alabaster,
-      gsm: 450,
-      fabric: FLEECE_450,
-      front: { mark: { type: "bars", seed: 19 }, position: "chest-left", widthCm: 8, heightCm: 3, fromCollarCm: 9 },
-      back: { mark: { type: "bars", seed: 19 }, position: "full-back", widthCm: 30, heightCm: 12, fromCollarCm: 14 },
-    },
-    description:
-      "The Static, re-cut in cobalt with alabaster ink. Same fleece, same hood, louder signal.",
-    fit: "Relaxed. Size down for a closer fit.",
+    drop: 1,
+    status: "live",
+    order: 28,
+    art: { kind: "tee", colors: { body: "#f2f2ef", shade: "#d9d9d3" } },
+    photo: "tee-burn",
+    photoFocus: "50% 35%",
+    fabric: JERSEY,
+    gsm: 240,
+    print: { method: DIGITAL, placements: ["Full back"], artwork: "BURN YOUR PROBLEMS, big and black across the back." },
+    description: "Advice, printed where everyone behind you can take it. A plain front and a loud back.",
+    fit: "Oversized. Dropped shoulder and a boxy body — take your usual size.",
     sizes: APPAREL,
-    badge: "waitlist",
+    badge: "new",
   },
   {
-    slug: "reprint-tee-02",
-    name: "Reprint Tee 02",
-    color: "Alabaster / Terracotta",
-    price: 1599,
-    category: "Tees",
+    slug: "outcast-tee",
+    name: "Outcast Tee",
+    color: "Maroon",
+    price: 749,
+    compareAt: 899,
+    category: "Classic Tees",
     gender: "men",
-    drop: 2,
-    status: "waitlist",
-    runSize: 250,
-    order: 21,
-    art: { kind: "tee", colors: { body: "#f1efe8", shade: "#d9d6cc" } },
-    print: {
-      method: "Water-based screen print",
-      ...INK.terracotta,
-      gsm: 220,
-      fabric: JERSEY_220,
-      front: { mark: { type: "stamp", text: "RABBLE · ONE RUN · 02" }, position: "chest-left", widthCm: 7, heightCm: 7, fromCollarCm: 7 },
-      back: { mark: { type: "wordmark", text: "02" }, position: "full-back", widthCm: 30, heightCm: 18, fromCollarCm: 11 },
-    },
-    description:
-      "Second in the one-run series. Terracotta on alabaster, a number on the back large enough to be read from the next platform over.",
-    fit: "Regular with room through the chest. True to size.",
+    drop: 1,
+    status: "live",
+    order: 18,
+    art: { kind: "tee", colors: { body: "#7a2230", shade: "#5a1823" } },
+    photo: "tee-outcast",
+    photoFocus: "50% 30%",
+    fabric: JERSEY,
+    gsm: 220,
+    print: { method: DIGITAL, placements: ["Full back"], artwork: "A rider on a white horse under OUTCAST in gold." },
+    description: "Maroon cotton with a rider and a word across the back. For the ones who were never going to fit in anyway.",
+    fit: "Classic. Regular through the body, true to size.",
     sizes: APPAREL,
-    badge: "waitlist",
+    badge: "sale",
   },
   {
-    slug: "night-shift-trucker",
-    name: "Night Shift Trucker",
-    color: "Carbon",
-    price: 3999,
-    category: "Jackets",
+    slug: "stay-wild-tee",
+    name: "Stay Wild Tee",
+    color: "Black",
+    price: 799,
+    category: "Oversized Tees",
     gender: "men",
-    drop: 2,
-    status: "waitlist",
-    runSize: 120,
-    order: 22,
-    art: { kind: "trucker", colors: { body: "#1c1c1c", shade: "#0d0d0d", detail: "#3d3d3d" } },
-    print: {
-      method: "Plastisol screen print",
-      ...INK.alabaster,
-      gsm: 475,
-      fabric: DENIM_14,
-      back: { mark: { type: "lines", lines: ["NIGHT", "SHIFT"] }, position: "full-back", widthCm: 30, heightCm: 14, fromCollarCm: 13 },
-    },
-    description:
-      "The Second Shift's sibling, overdyed to carbon with a tonal collar. Alabaster across the back for the hours nobody is supposed to be awake.",
-    fit: "Classic trucker, squared through the shoulder. Size up to layer.",
+    drop: 1,
+    status: "live",
+    order: 19,
+    art: { kind: "tee", colors: { body: "#141414", shade: "#080808" } },
+    photo: "tee-stay-wild",
+    photoFocus: "45% 45%",
+    fabric: JERSEY,
+    gsm: 240,
+    print: { method: DIGITAL, placements: ["Full back"], artwork: "A skeleton hand throwing a peace sign over STAY WILD." },
+    description: "Black, heavy and a little unhinged. A peace sign from a skeleton hand, right between the shoulders.",
+    fit: "Oversized. Dropped shoulder and a boxy body — take your usual size.",
     sizes: APPAREL,
-    badge: "waitlist",
   },
   {
-    slug: "echo-crew",
-    name: "Echo Crew",
-    color: "Steel",
-    price: 2399,
-    category: "Sweats & Hoods",
+    slug: "creative-tee",
+    name: "Creative Tee",
+    color: "White",
+    price: 599,
+    category: "Classic Tees",
     gender: "men",
-    drop: 2,
-    status: "waitlist",
-    runSize: 200,
-    order: 23,
-    art: { kind: "crew", colors: { body: "#8e8e93", shade: "#6f6f74" } },
-    print: {
-      method: "Discharge screen print",
-      ...INK.alabaster,
-      gsm: 400,
-      fabric: TERRY_400,
-      front: { mark: { type: "lines", lines: ["ECHO"] }, position: "chest-center", widthCm: 8, heightCm: 2.5, fromCollarCm: 10 },
-      back: { mark: { type: "lines", lines: ["ECHO", "ECHO", "ECHO"] }, position: "full-back", widthCm: 24, heightCm: 16, fromCollarCm: 12 },
-    },
-    description:
-      "One word on the chest. The same word three times down the back, fading as it goes. Loopback terry in steel grey.",
-    fit: "Relaxed with a cinched hem. True to size.",
+    drop: 1,
+    status: "live",
+    order: 15,
+    art: { kind: "tee", colors: { body: "#f4f4f1", shade: "#dcdcd6" } },
+    photo: "tee-creative",
+    photoFocus: "50% 40%",
+    fabric: JERSEY,
+    gsm: 180,
+    print: { method: DIGITAL, placements: ["Front"], artwork: "CREATIVE set in an arch across the chest." },
+    description: "One word, arched across the chest. A clean white tee for people who make things.",
+    fit: "Classic. Regular through the body, true to size.",
     sizes: APPAREL,
-    badge: "waitlist",
   },
   {
-    slug: "feedback-tee",
-    name: "Feedback Tee",
-    color: "Carbon / Terracotta",
-    price: 1499,
-    category: "Tees",
+    slug: "mandala-tee",
+    name: "Mandala Tee",
+    color: "White / Oxblood",
+    price: 699,
+    category: "Classic Tees",
+    gender: "men",
+    drop: 1,
+    status: "live",
+    order: 16,
+    art: { kind: "tee", colors: { body: "#f2efe9", shade: "#dad6cd" } },
+    photo: "tee-mandala",
+    photoFocus: "50% 50%",
+    fabric: JERSEY,
+    gsm: 220,
+    print: { method: DIGITAL, placements: ["Front"], artwork: "A square of oxblood geometry, drawn like a temple floor." },
+    description: "A square of deep red geometry across the chest — part rangoli, part city map.",
+    fit: "Classic. Regular through the body, true to size.",
+    sizes: APPAREL,
+  },
+
+  /* ————————————————— printed tees · unisex ————————————————— */
+  {
+    slug: "good-luck-tee",
+    name: "Good Luck Tee",
+    color: "White / Teal",
+    price: 649,
+    category: "Oversized Tees",
+    gender: "unisex",
+    drop: 1,
+    status: "live",
+    order: 17,
+    art: { kind: "tee", colors: { body: "#f4f4f1", shade: "#dcdcd6" } },
+    photo: "tee-good-luck",
+    photoFocus: "45% 45%",
+    fabric: JERSEY,
+    gsm: 220,
+    print: { method: DIGITAL, placements: ["Front"], artwork: "I always wish you good luck and happiness — in teal script." },
+    description: "A kind sentence in teal across the chest. Gift it, or keep it and be the person it describes.",
+    fit: "Oversized. Dropped shoulder and a boxy body — take your usual size.",
+    sizes: APPAREL,
+  },
+  {
+    slug: "dont-sweat-it-tee",
+    name: "Don't Sweat It Tee",
+    color: "White",
+    price: 649,
+    category: "Classic Tees",
+    gender: "unisex",
+    drop: 1,
+    status: "live",
+    order: 14,
+    art: { kind: "tee", colors: { body: "#eef0f4", shade: "#d3d6de" } },
+    photo: "tee-dont-sweat",
+    photoFocus: "50% 50%",
+    fabric: JERSEY,
+    gsm: 180,
+    print: { method: DIGITAL, placements: ["Front"], artwork: "A cartoon globe keeping its cool." },
+    description: "A cartoon globe with its feet up and a message for everyone running late. Light cotton for the hot months.",
+    fit: "Classic. Regular through the body, true to size.",
+    sizes: APPAREL,
+  },
+
+  /* ————————————————— printed tees · women ————————————————— */
+  {
+    slug: "precision-tee",
+    name: "Precision Tee",
+    color: "Rose",
+    price: 749,
+    category: "Oversized Tees",
     gender: "women",
-    drop: 2,
-    status: "waitlist",
-    runSize: 300,
+    drop: 1,
+    status: "live",
+    order: 29,
+    art: { kind: "tee", colors: { body: "#f0a7a8", shade: "#d98f91" } },
+    photo: "tee-precision",
+    photoFocus: "50% 30%",
+    gallery: ["tee-precision-side", "tee-precision-back"],
+    fabric: JERSEY,
+    gsm: 240,
+    print: { method: DIGITAL, placements: ["Front"], artwork: "PRECISION in white across the chest." },
+    description: "Rose pink, cut oversized with a contrast white neck, and one word across the chest.",
+    fit: "Oversized. Dropped shoulder, sits loose through the body — size down for less slouch.",
+    sizes: WOMEN,
+    badge: "new",
+  },
+  {
+    slug: "hustle-tee",
+    name: "Hustle Tee",
+    color: "Ice Blue",
+    price: 799,
+    category: "Oversized Tees",
+    gender: "women",
+    drop: 1,
+    status: "live",
     order: 24,
-    art: { kind: "tee", colors: { body: "#1c1c1c", shade: "#0d0d0d" } },
-    print: {
-      method: "Water-based screen print",
-      ...INK.terracotta,
-      gsm: 240,
-      fabric: JERSEY_240,
-      front: { mark: { type: "bars", seed: 23 }, position: "chest-left", widthCm: 7, heightCm: 2.5, fromCollarCm: 8 },
-      back: { mark: { type: "wordmark", text: "FEEDBACK" }, position: "full-back", widthCm: 28, heightCm: 7, fromCollarCm: 13 },
-    },
-    description:
-      "Carbon jersey, terracotta ink. A sliver of signal on the chest, the full word across the shoulders.",
-    fit: "Boxy, slightly cropped. True to size.",
+    art: { kind: "tee", colors: { body: "#cfe9ec", shade: "#b4d2d6" } },
+    photo: "tee-hustle",
+    photoFocus: "50% 40%",
+    fabric: JERSEY,
+    gsm: 220,
+    print: { method: DIGITAL, placements: ["Full back"], artwork: "HUSTLE GRIND REPEAT over a stamped grid." },
+    description: "Ice blue with the week's plan printed across the back. Wear it to the thing you're nervous about.",
+    fit: "Oversized. Dropped shoulder, sits loose through the body — size down for less slouch.",
+    sizes: WOMEN,
+  },
+  {
+    slug: "essential-oversized-tee",
+    name: "Essential Oversized Tee",
+    color: "Black",
+    price: 499,
+    category: "Oversized Tees",
+    gender: "women",
+    drop: 1,
+    status: "live",
+    order: 12,
+    art: { kind: "tee", colors: { body: "#161616", shade: "#0a0a0a" } },
+    photo: "tee-oversized-black",
+    photoFocus: "50% 35%",
+    fabric: JERSEY,
+    gsm: 240,
+    description: "No print, no logo — the black oversized tee everything else gets layered over. Also the blank we print your custom designs on.",
+    fit: "Oversized. Long in the body with an elbow-length sleeve — wear it as a tee or a dress.",
+    sizes: WOMEN,
+  },
+  {
+    slug: "stripe-baby-tee",
+    name: "Stripe Baby Tee",
+    color: "Magenta / Black",
+    price: 549,
+    category: "Baby Tees",
+    gender: "women",
+    drop: 1,
+    status: "live",
+    order: 21,
+    art: { kind: "tee", colors: { body: "#9c2a62", shade: "#7a1f4c" } },
+    photo: "tee-baby-stripe",
+    photoFocus: "50% 30%",
+    fabric: "Stretch cotton rib",
+    description: "A fitted, cropped baby tee in magenta and black stripes. High-waist jeans, done.",
+    fit: "Baby tee. Fitted and cropped to sit at the waistband — true to size.",
+    sizes: WOMEN,
+  },
+
+  /* ————————————————— dresses · partner label ————————————————— */
+  {
+    slug: "marigold-kurta-dress",
+    name: "Marigold Kurta Dress",
+    color: "Marigold",
+    price: 999,
+    category: "Dresses",
+    gender: "women",
+    drop: 1,
+    status: "live",
+    order: 27,
+    art: { kind: "dress", colors: { body: "#e8b21f", shade: "#c9960f" } },
+    frontImage: "dress-marigold",
+    fabric: "Printed cotton",
+    partner: true,
+    description: "Marigold cotton in three tiers, with an embroidered yoke and bell sleeves. Festival-ready, office-possible.",
+    fit: "Relaxed and tiered. Falls just below the knee.",
+    sizes: WOMEN,
+    badge: "new",
+  },
+  {
+    slug: "terracotta-shirt-dress",
+    name: "Terracotta Shirt Dress",
+    color: "Terracotta",
+    price: 949,
+    category: "Dresses",
+    gender: "women",
+    drop: 1,
+    status: "live",
+    order: 26,
+    art: { kind: "dress", colors: { body: "#c8644e", shade: "#a84f3c" } },
+    photo: "dress-terracotta",
+    photoFocus: "50% 30%",
+    gallery: ["dress-terracotta-back"],
+    fabric: "Cotton twill",
+    partner: true,
+    description: "A belted shirt dress in warm terracotta, with patch pockets and a collar that stays crisp.",
+    fit: "Regular with a tie belt. Knee length.",
+    sizes: WOMEN,
+  },
+  {
+    slug: "red-floral-sundress",
+    name: "Red Floral Sundress",
+    color: "Red Floral",
+    price: 799,
+    category: "Dresses",
+    gender: "women",
+    drop: 1,
+    status: "live",
+    order: 25,
+    art: { kind: "dress", colors: { body: "#d63a2f", shade: "#b02e25" } },
+    photo: "dress-red-floral",
+    photoFocus: "50% 35%",
+    fabric: "Viscose",
+    partner: true,
+    description: "Small white flowers on red, thin straps and a swingy hem. The dress for the hottest week of the year.",
+    fit: "Relaxed. Falls just above the knee.",
+    sizes: WOMEN,
+  },
+  {
+    slug: "linen-rope-dress",
+    name: "Linen Rope Dress",
+    color: "Off-white",
+    price: 899,
+    category: "Dresses",
+    gender: "women",
+    drop: 1,
+    status: "live",
+    order: 13,
+    art: { kind: "dress", colors: { body: "#f1eee6", shade: "#dbd6ca" } },
+    photo: "dress-linen",
+    photoFocus: "50% 30%",
+    fabric: "Linen blend",
+    partner: true,
+    description: "Off-white linen with cap sleeves and a rope belt. Breathes in the heat, creases like it means it.",
+    fit: "Relaxed with a rope belt. Above the knee.",
+    sizes: WOMEN,
+  },
+  {
+    slug: "denim-off-shoulder-dress",
+    name: "Denim Off-Shoulder Dress",
+    color: "Light Denim",
+    price: 899,
+    category: "Dresses",
+    gender: "women",
+    drop: 1,
+    status: "live",
+    order: 11,
+    art: { kind: "dress", colors: { body: "#8fb0cf", shade: "#7594b3" } },
+    photo: "dress-denim",
+    photoFocus: "50% 25%",
+    fabric: "Soft cotton denim",
+    partner: true,
+    description: "Washed light denim with a ruffled off-shoulder neckline. Easy, a little bit 2004, entirely right.",
+    fit: "Relaxed. Knee length.",
+    sizes: WOMEN,
+  },
+  {
+    slug: "polka-wrap-dress",
+    name: "Polka Wrap Dress",
+    color: "White / Navy Dot",
+    price: 849,
+    category: "Dresses",
+    gender: "women",
+    drop: 1,
+    status: "live",
+    order: 10,
+    art: { kind: "dress", colors: { body: "#f2f2f4", shade: "#d5d6dc" } },
+    photo: "dress-polka",
+    photoFocus: "50% 30%",
+    fabric: "Viscose crepe",
+    partner: true,
+    description: "A wrap dress in white with navy dots, short sleeves and a V that ties at the waist.",
+    fit: "Wrap. Adjustable at the waist, falls below the knee.",
+    sizes: WOMEN,
+  },
+
+  /* ————————————————— Drop 02 · waitlist ————————————————— */
+  {
+    slug: "doodle-tee",
+    name: "Doodle Tee",
+    color: "White / Black",
+    price: 899,
+    category: "Classic Tees",
+    gender: "men",
+    drop: 2,
+    status: "waitlist",
+    order: 40,
+    art: { kind: "tee", colors: { body: "#ededea", shade: "#d3d3cd" } },
+    photo: "tee-doodle",
+    photoFocus: "50% 40%",
+    fabric: JERSEY,
+    gsm: 220,
+    print: { method: DIGITAL, placements: ["All-over"], artwork: "Hundreds of tiny drawings, edge to edge." },
+    description: "Every inch drawn on, in black on white, edge to edge. The busiest tee we've ever printed.",
+    fit: "Classic. Regular through the body, true to size.",
     sizes: APPAREL,
     badge: "waitlist",
   },
   {
-    slug: "crowd-control-crop-hood",
-    name: "Crowd Control Crop Hood",
-    color: "Alabaster",
-    price: 2899,
-    category: "Sweats & Hoods",
+    slug: "camera-crew-tee",
+    name: "Camera Crew Tee",
+    color: "Black",
+    price: 749,
+    category: "Oversized Tees",
     gender: "women",
     drop: 2,
     status: "waitlist",
-    runSize: 180,
-    order: 25,
-    art: { kind: "cropped-hoodie", colors: { body: "#f1efe8", shade: "#d9d6cc" } },
-    print: {
-      method: "Water-based screen print",
-      ...INK.cobalt,
-      gsm: 380,
-      fabric: TERRY_380,
-      front: { mark: { type: "lines", lines: ["CROWD", "CONTROL"] }, position: "chest-center", widthCm: 10, heightCm: 5, fromCollarCm: 9 },
-      back: { mark: { type: "stamp", text: "CROWD CONTROL · RABBLE" }, position: "upper-back", widthCm: 18, heightCm: 18, fromCollarCm: 7 },
-    },
-    description:
-      "An alabaster crop hood with cobalt ink. Two words on the chest, a stamp between the shoulder blades. Takes charge of the queue.",
-    fit: "Cropped, relaxed through the shoulder. True to size.",
-    sizes: APPAREL,
+    order: 41,
+    art: { kind: "tee", colors: { body: "#161616", shade: "#0a0a0a" } },
+    photo: "tee-camera-crew",
+    photoFocus: "50% 40%",
+    fabric: JERSEY,
+    gsm: 240,
+    print: { method: DIGITAL, placements: ["Full back"], artwork: "CAMERA CREW in tall sage letters across the back." },
+    description: "For everyone who's always behind the lens. Two words in sage across the back of a heavy black tee.",
+    fit: "Oversized. Dropped shoulder, sits loose through the body — size down for less slouch.",
+    sizes: WOMEN,
+    badge: "waitlist",
+  },
+  {
+    slug: "green-tiered-maxi",
+    name: "Green Tiered Maxi",
+    color: "Leaf Green",
+    price: 999,
+    category: "Dresses",
+    gender: "women",
+    drop: 2,
+    status: "waitlist",
+    order: 42,
+    art: { kind: "dress", colors: { body: "#5fae4e", shade: "#4a913c" } },
+    photo: "dress-green-maxi",
+    photoFocus: "50% 30%",
+    fabric: "Cotton voile",
+    partner: true,
+    description: "A full-length tiered maxi in leaf green, with three-quarter sleeves and a V-neck. Moves when you do.",
+    fit: "Relaxed and tiered. Ankle length.",
+    sizes: WOMEN,
     badge: "waitlist",
   },
 ];
 
-export const categories: Category[] = ["Tees", "Sweats & Hoods", "Jackets"];
+export const categories: Category[] = ["Oversized Tees", "Classic Tees", "Baby Tees", "Dresses"];
 
-/** URL form of a category ("Sweats & Hoods" → "sweats-hoods"), read by `?category=` on collection pages */
+/** URL form of a category ("Oversized Tees" → "oversized-tees"), read by `?category=` on collection pages */
 export function categorySlug(category: Category): string {
   return category
     .toLowerCase()
@@ -518,8 +581,18 @@ export function getGarment(slug: string): Garment | undefined {
   return garments.find((g) => g.slug === slug);
 }
 
+/** a collection's pieces: its own and the unisex ones */
 export function byGender(gender: "men" | "women"): Garment[] {
-  return garments.filter((g) => g.gender === gender || g.gender === "all");
+  return garments.filter((g) => g.gender === gender || g.gender === "unisex");
+}
+
+export function genderLabel(garment: Garment): "Men" | "Women" | "Unisex" {
+  return garment.gender === "women" ? "Women" : garment.gender === "men" ? "Men" : "Unisex";
+}
+
+/** where "back to the collection" goes for a piece */
+export function collectionHref(garment: Garment): string {
+  return garment.gender === "women" ? "/women" : garment.gender === "men" ? "/men" : "/new-arrivals";
 }
 
 export function byDrop(drop: 1 | 2): Garment[] {
@@ -542,9 +615,7 @@ export function newArrivals(): Garment[] {
 export function related(garment: Garment, count = 4): Garment[] {
   const pool = garments.filter((g) => g.slug !== garment.slug);
   const sameCat = pool.filter((g) => g.category === garment.category);
-  const sameGender = pool.filter(
-    (g) => g.category !== garment.category && (g.gender === garment.gender || g.gender === "all"),
-  );
+  const sameGender = pool.filter((g) => g.category !== garment.category && (g.gender === garment.gender || g.gender === "unisex"));
   return [...sameCat, ...sameGender].slice(0, count);
 }
 
@@ -556,36 +627,42 @@ export function colorways(garment: Garment): Garment[] {
   return garments.filter((g) => g.name === garment.name);
 }
 
-/** The few facts a shopper reads first, drawn from the catalogue — fit, fabric, print, run. */
+/** A piece photographed only as a full frame (no cutout): cards and stages fill with the photo. */
+export function isFramed(garment: Garment): boolean {
+  return !garment.frontImage && Boolean(garment.photo);
+}
+
+/** The few facts a shopper reads first, drawn from the catalogue. */
 export function keySpecs(garment: Garment): { label: string; value: string; note?: string }[] {
-  const { print } = garment;
-  // "Relaxed. Drops one size roomier…" → "Relaxed"; the full fit note stays on the product page
+  // "Oversized. Dropped shoulder…" → "Oversized"; the full fit note stays on the product page
   const fit = garment.fit.split(/[.,]/)[0].trim();
-  // "100% combed cotton jersey, 240 GSM, pre-shrunk" → "100% combed cotton jersey"
-  const cloth = print.fabric.split(",")[0].trim();
-  const placements = [print.front && "front", print.back && "back"].filter(Boolean).join(" & ");
-  return [
+  const sizes = `${garment.sizes[0]}–${garment.sizes[garment.sizes.length - 1]}`;
+  const specs = [
     { label: "Fit", value: fit },
-    { label: "Fabric", value: cloth.includes("oz") ? cloth.replace(/^100% cotton /, "") : `${print.gsm} GSM`, note: cloth.includes("oz") ? undefined : cloth },
-    { label: "Print", value: `${print.inkName} ink`, note: `${print.method}${placements ? `, ${placements}` : ""}` },
-    { label: "Run", value: `${garment.runSize} pieces`, note: "One run, no restocks" },
+    { label: "Fabric", value: garment.gsm ? `${garment.gsm} GSM` : garment.fabric, note: garment.gsm ? garment.fabric : undefined },
   ];
+  if (garment.print) specs.push({ label: "Print", value: garment.print.placements.join(" & "), note: garment.print.method });
+  else specs.push({ label: "Colour", value: garment.color, note: undefined });
+  specs.push({ label: "Sizes", value: sizes, note: garment.partner ? "From our partner label" : undefined });
+  return specs;
 }
 
 export function hasSide(garment: Garment, side: Side): boolean {
-  return side === "front" ? true : Boolean(garment.print.back || garment.backImage);
+  return side === "front" ? true : Boolean(garment.backImage);
 }
 
-const BADGE_LABEL: Record<NonNullable<Garment["badge"]>, string> = {
+const BADGE_LABEL: Record<Exclude<NonNullable<Garment["badge"]>, "sale">, string> = {
   new: "New",
   "low-stock": "Low stock",
-  sale: "−20%",
   waitlist: "Drop 02",
 };
 
-/** The hang-tag copy for a garment's badge: its stock note if it has one. */
+/** The hang-tag copy for a garment's badge: its stock note if it has one; sales show their real discount. */
 export function badgeLabel(garment: Garment): string | undefined {
-  return garment.badge && (garment.stockNote ?? BADGE_LABEL[garment.badge]);
+  if (!garment.badge) return undefined;
+  if (garment.stockNote) return garment.stockNote;
+  if (garment.badge === "sale") return garment.compareAt ? `−${Math.round((1 - garment.price / garment.compareAt) * 100)}%` : "Sale";
+  return BADGE_LABEL[garment.badge];
 }
 
 export function formatINR(value: number): string {

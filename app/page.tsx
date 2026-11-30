@@ -10,7 +10,9 @@ import { NoiseBars } from "@/components/Noise";
 import Parallax from "@/components/Parallax";
 import Reveal from "@/components/Reveal";
 import ShopByCategory from "@/components/ShopByCategory";
+import Photo from "@/components/Photo";
 import TrustStrip from "@/components/TrustStrip";
+import WomenEdit from "@/components/WomenEdit";
 import { liveGarments } from "@/content/garments";
 import { currentDrop, nextDrop } from "@/content/drops";
 import { manifesto } from "@/content/manifesto";
@@ -18,7 +20,7 @@ import { ticker } from "@/content/site";
 
 /**
  * The homepage reads like an issue of a magazine:
- *   the rack (cover) → two moods (contents) → read it from behind (the campaign)
+ *   the rack (cover) → two moods (contents) → the stage (the campaign) → for her
  *   → new this week → how it's made → the index → the next drop → the point of view.
  * One sign-up on the page (the drop), one in the footer.
  */
@@ -47,6 +49,9 @@ export default function Home() {
 
       {/* ——— the campaign: the back is the front ——— */}
       <BackPrintFeature />
+
+      {/* ——— for her: dresses & tees ——— */}
+      <WomenEdit />
 
       {/* ——— new this week ——— */}
       <section className="mx-auto max-w-7xl px-4 py-[var(--space-section)] sm:px-6" aria-labelledby="new-heading">
@@ -129,6 +134,9 @@ export default function Home() {
             </Reveal>
           </Reveal>
           <Reveal delay={140} className="lg:pb-3">
+            <div className="relative mb-7 aspect-[4/3] overflow-hidden rounded-[var(--radius-xs)]">
+              <Photo id="crowd-street" fill position="50% 40%" sizes="(min-width: 1024px) 30vw, 100vw" />
+            </div>
             <p className="serif-note text-2xl text-carbon">{manifesto.lede}</p>
             <p className="mt-4 text-sm leading-relaxed text-carbon-2">{manifesto.opening[2]}</p>
             <Link href="/about" className="btn btn-carbon mt-7">

@@ -13,10 +13,10 @@ import {
 } from "framer-motion";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import GarmentRender from "./GarmentRender";
-import { photoFor, renderProps } from "./GarmentCutout";
+import { ownHangerFor, photoFor, renderProps } from "./GarmentCutout";
 import SpecSheet from "./SpecSheet";
 import { RACKS, type RackFilter, type RackLineup, type RackPiece } from "@/lib/rack";
-import { formatINR, hasSide } from "@/content/garments";
+import { collectionHref, formatINR, genderLabel, hasSide } from "@/content/garments";
 import { currentDrop } from "@/content/drops";
 import { site } from "@/content/site";
 import { useCart } from "@/lib/cart";
@@ -123,6 +123,7 @@ function Slot({ piece, index, active, flipped, sizes, reduced, swayDir, swayTick
         <GarmentRender
           {...renderProps(g, "front")}
           image={photoFor(g, "front")}
+          ownHanger={ownHangerFor(g, "front")}
           tag={piece.tag}
           tagTone={piece.tagTone}
           sideShade
@@ -130,7 +131,7 @@ function Slot({ piece, index, active, flipped, sizes, reduced, swayDir, swayTick
         />
       ),
       // only pieces photographed from behind can turn round
-      back: hasSide(g, "back") ? <GarmentRender {...renderProps(g, "back")} image={photoFor(g, "back")} className="garment-shadow h-full w-full" /> : null,
+      back: hasSide(g, "back") ? <GarmentRender {...renderProps(g, "back")} image={photoFor(g, "back")} ownHanger={ownHangerFor(g, "back")} className="garment-shadow h-full w-full" /> : null,
     }),
     [g, piece.tag, piece.tagTone],
   );
@@ -324,8 +325,8 @@ function Rail({ lineup, entrance }: { lineup: RackLineup; entrance: "siblings" |
 
   const piece = pieces[active];
   const g = piece.garment;
-  const collection = g.gender === "women" ? "/women" : "/men";
-  const audience = g.gender === "women" ? "Women" : g.gender === "men" ? "Men" : "Unisex";
+  const collection = collectionHref(g);
+  const audience = genderLabel(g);
   const hasBackPrint = Boolean(g.backImage);
 
   // the Front | Back indicator slides between the measured buttons

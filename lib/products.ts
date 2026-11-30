@@ -20,4 +20,4 @@ export {
   SIZE_GUIDE,
 } from "@/content/garments";
 
-export type { Garment as Product, Garment, Gender, Category, Side, Placement, PrintSpec, PrintMark } from "@/content/garments";
+export type { Garment as Product, Garment, Gender, Category, Side, PrintInfo } from "@/content/garments";

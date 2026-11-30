@@ -12,7 +12,7 @@ import { lookbook, type LookbookBlock } from "@/content/lookbook";
 
 export const metadata: Metadata = {
   title: "Lookbook",
-  description: "Drop 01 seen the way it will be seen — mostly from behind. Mood, texture and type until the shoots exist.",
+  description: "Drop 01 seen the way it will be seen — mostly from behind. Tees, dresses and the crowd that wears them.",
   alternates: { canonical: "/lookbook" },
 };
 
@@ -152,7 +152,7 @@ export default function LookbookPage() {
           Seen from <span className="serif-note lowercase text-terracotta">behind.</span>
         </h1>
         <p className="prose-editorial mt-6 max-w-xl">
-          Three chapters of Drop 01. Mood, texture and type until the shoots exist — every frame links to the piece it&rsquo;s about.
+          Three chapters of Drop 01: the backs, the colour, the crowd. Frames that show a piece link to it.
         </p>
       </div>
 
@@ -183,7 +183,7 @@ export default function LookbookPage() {
             <h2 id="lb-join" className="display display-md mt-3">
               Drop 02 gets its own pages.
             </h2>
-            <p className="mt-3 max-w-md text-alabaster/70">Six pieces, 12 December. The list sees the proofs first.</p>
+            <p className="mt-3 max-w-md text-alabaster/70">Three pieces, 12 December. The list sees them first.</p>
           </div>
           <JoinDrop source="lookbook" tone="dark" className="relative" />
         </div>

@@ -10,7 +10,7 @@ import JsonLd from "@/components/JsonLd";
 import PrintSpec from "@/components/PrintSpec";
 import PurchasePanel from "@/components/PurchasePanel";
 import Reveal from "@/components/Reveal";
-import { colorways, formatINR, garments, getGarment, related } from "@/content/garments";
+import { collectionHref, colorways, formatINR, garments, genderLabel, getGarment, related } from "@/content/garments";
 import { getDrop } from "@/content/drops";
 import { site } from "@/content/site";
 
@@ -62,8 +62,8 @@ async function Product({ params }: { params: Promise<{ slug: string }> }) {
   const g = getGarment(slug);
   if (!g) notFound();
 
-  const collection = g.gender === "women" ? "women" : "men";
-  const collectionLabel = g.gender === "women" ? "Women" : "Men";
+  const collection = collectionHref(g);
+  const collectionLabel = g.gender === "unisex" ? "New arrivals" : genderLabel(g);
   const others = related(g);
   const drop = getDrop(g.drop);
   const waitlist = g.status === "waitlist";
@@ -105,7 +105,7 @@ async function Product({ params }: { params: Promise<{ slug: string }> }) {
             <span aria-hidden> /</span>
           </li>
           <li>
-            <Link href={`/${collection}`} className="hover:text-terracotta">
+            <Link href={collection} className="hover:text-terracotta">
               {collectionLabel}
             </Link>
             <span aria-hidden> /</span>
@@ -121,7 +121,7 @@ async function Product({ params }: { params: Promise<{ slug: string }> }) {
 
         <div className="md:pt-2">
           <p className="label flex flex-wrap items-center gap-2 text-steel-deep">
-            {collectionLabel} <span aria-hidden className="text-carbon/25">/</span> {g.category}
+            {genderLabel(g)} <span aria-hidden className="text-carbon/25">/</span> {g.category}
             <span aria-hidden className="text-carbon/25">·</span>
             <span className={waitlist ? "text-cobalt" : "text-terracotta"}>
               {drop?.code} — {drop?.name}
@@ -156,7 +156,7 @@ async function Product({ params }: { params: Promise<{ slug: string }> }) {
                 Runs in the same crowd
               </h2>
             </div>
-            <Link href={`/${collection}`} className="label link-line shrink-0">
+            <Link href={collection} className="label link-line shrink-0">
               View all
             </Link>
           </Reveal>

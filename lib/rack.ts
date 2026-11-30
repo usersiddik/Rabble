@@ -38,14 +38,14 @@ const hangs = (g: Garment | undefined): g is Garment => Boolean(g && g.status ==
  * and any live cutout piece not listed joins the end, so a new piece is never missing.
  */
 const LINEUPS: Record<RackFilter, { slugs: string[]; start: string }> = {
-  all: { slugs: [], start: "" },
-  men: { slugs: [], start: "" },
-  women: { slugs: [], start: "" },
+  all: { slugs: ["low-volume-tee", "reprint-tee-01", "marigold-kurta-dress", "static-tee", "loud-minority-tee"], start: "reprint-tee-01" },
+  men: { slugs: ["low-volume-tee", "reprint-tee-01", "static-tee", "loud-minority-tee"], start: "reprint-tee-01" },
+  women: { slugs: ["static-tee", "marigold-kurta-dress", "low-volume-tee", "loud-minority-tee"], start: "marigold-kurta-dress" },
 };
 
 function lineup(filter: RackFilter): RackLineup {
   const { slugs, start } = LINEUPS[filter];
-  const fits = (g: Garment) => filter === "all" || g.gender === filter;
+  const fits = (g: Garment) => filter === "all" || g.gender === filter || g.gender === "unisex";
   const listed = slugs.map(getGarment).filter(hangs).filter(fits);
   const rest = garments.filter((g) => hangs(g) && fits(g) && !listed.includes(g));
   const list = [...listed, ...rest];

@@ -21,10 +21,10 @@ export const drops: Drop[] = [
     name: "Signal",
     status: "live",
     date: "2026-10-03T10:00:00+05:30",
-    pieces: 10,
+    pieces: 21,
     tagline: "The first broadcast.",
     blurb:
-      "Ten pieces for men and women, each printed in a single run. When a print sells through, the screens are destroyed.",
+      "Twenty-one pieces: printed tees for him, her and both, and dresses from our partner label.",
   },
   {
     number: 2,
@@ -32,10 +32,10 @@ export const drops: Drop[] = [
     name: "Feedback",
     status: "upcoming",
     date: "2026-12-12T10:00:00+05:30",
-    pieces: 6,
+    pieces: 3,
     tagline: "Louder on the way back.",
     blurb:
-      "Six new pieces. Cobalt fleece, a carbon trucker, and the second one-run tee. Waitlist gets the link an hour before anyone else.",
+      "Three new pieces: an all-over Doodle Tee, a Camera Crew tee for her and a green tiered maxi. The waitlist gets the link an hour before anyone else.",
   },
 ];
 

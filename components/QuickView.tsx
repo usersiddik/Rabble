@@ -8,7 +8,7 @@ import SpecSheet from "./SpecSheet";
 import { SizeGuideDialog } from "./SizeGuide";
 import { useCart } from "@/lib/cart";
 import { useDialog } from "@/lib/useDialog";
-import { formatINR, hasSide, isFramed, type Garment, type Side } from "@/content/garments";
+import { formatINR, genderLabel, hasSide, isFramed, type Garment, type Side } from "@/content/garments";
 import { site } from "@/content/site";
 
 interface QuickViewProps {
@@ -97,7 +97,7 @@ export default function QuickView({ garment: initial, initialSide = "front", onC
         {/* ——— facts & the bag ——— */}
         <div className="overflow-y-auto px-5 pb-6 pt-5 md:px-8 md:py-8">
           <p className="label text-steel-deep">
-            {garment.gender === "women" ? "Women" : "Men"} <span aria-hidden className="text-carbon/25">/</span> {garment.category}
+            {genderLabel(garment)} <span aria-hidden className="text-carbon/25">/</span> {garment.category}
             {!live && <span className="ml-2 text-cobalt">Drop 02 — waitlist</span>}
           </p>
           <h2 id={titleId} className="display mt-2 text-2xl md:text-3xl">
