@@ -12,12 +12,12 @@ export default function NotifyMe({ garment, compact = false }: { garment: Garmen
   const [size, setSize] = useState<string | undefined>(oneSize ? garment.sizes[0] : undefined);
 
   return (
-    <div className={compact ? "" : "mt-8 rounded-md border hairline p-5"}>
+    <div className={compact ? "" : "mt-8 rounded-[var(--radius-xs)] border hairline p-5"}>
       {!compact && (
         <>
           <p className="label text-cobalt">Drop 02 · waitlist</p>
           <p className="mt-2 text-sm text-carbon-2">
-            {garment.runSize} pieces in this run. Tell us your size and we&rsquo;ll email you the minute it goes live.
+            Lands with Drop 02. Tell us your size and we&rsquo;ll email you the minute it goes live.
           </p>
         </>
       )}

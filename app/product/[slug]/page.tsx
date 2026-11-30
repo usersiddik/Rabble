@@ -76,7 +76,7 @@ async function Product({ params }: { params: Promise<{ slug: string }> }) {
     sku: g.slug,
     brand: { "@type": "Brand", name: site.name },
     category: g.category,
-    material: g.print.fabric,
+    material: g.fabric,
     image: [g.frontImage, g.backImage].filter(Boolean),
     url: `${site.url}/product/${g.slug}`,
     offers: {

@@ -16,7 +16,7 @@ import GarmentRender from "./GarmentRender";
 import { photoFor, renderProps } from "./GarmentCutout";
 import SpecSheet from "./SpecSheet";
 import { RACKS, type RackFilter, type RackLineup, type RackPiece } from "@/lib/rack";
-import { formatINR } from "@/content/garments";
+import { formatINR, hasSide } from "@/content/garments";
 import { currentDrop } from "@/content/drops";
 import { site } from "@/content/site";
 import { useCart } from "@/lib/cart";
@@ -129,7 +129,8 @@ function Slot({ piece, index, active, flipped, sizes, reduced, swayDir, swayTick
           className="garment-shadow h-full w-full"
         />
       ),
-      back: <GarmentRender {...renderProps(g, "back")} image={photoFor(g, "back")} className="garment-shadow h-full w-full" />,
+      // only pieces photographed from behind can turn round
+      back: hasSide(g, "back") ? <GarmentRender {...renderProps(g, "back")} image={photoFor(g, "back")} className="garment-shadow h-full w-full" /> : null,
     }),
     [g, piece.tag, piece.tagTone],
   );
@@ -144,7 +145,7 @@ function Slot({ piece, index, active, flipped, sizes, reduced, swayDir, swayTick
       role="button"
       tabIndex={stepAside ? -1 : 0}
       aria-hidden={stepAside || undefined}
-      aria-label={active ? `${label}. Press to flip to the ${flipped ? "front" : "back"} print` : `${label}. Press to bring to the front`}
+      aria-label={active ? (hasSide(g, "back") ? `${label}. Press to turn it to the ${flipped ? "front" : "back"}` : label) : `${label}. Press to bring to the front`}
       aria-pressed={active}
       onHoverStart={() => {
         if (window.matchMedia("(hover: hover)").matches) onActivate(index);
@@ -266,8 +267,9 @@ function Rail({ lineup, entrance }: { lineup: RackLineup; entrance: "siblings" |
 
   const flip = useCallback(() => {
     if (drag.current.moved) return;
+    if (!hasSide(pieces[activeRef.current].garment, "back")) return;
     setFlipped((f) => !f);
-  }, []);
+  }, [pieces]);
 
   // keep the active hanger centred whenever the rail overflows (mobile, tablet, narrow desktop).
   // Computed from the known slot sizes rather than the DOM, since the slots are mid-animation.
@@ -324,7 +326,7 @@ function Rail({ lineup, entrance }: { lineup: RackLineup; entrance: "siblings" |
   const g = piece.garment;
   const collection = g.gender === "women" ? "/women" : "/men";
   const audience = g.gender === "women" ? "Women" : g.gender === "men" ? "Men" : "Unisex";
-  const hasBackPrint = Boolean(g.print.back);
+  const hasBackPrint = Boolean(g.backImage);
 
   // the Front | Back indicator slides between the measured buttons
   // (the Back button's width changes with its "Print" suffix)
@@ -479,47 +481,53 @@ function Rail({ lineup, entrance }: { lineup: RackLineup; entrance: "siblings" |
               ))}
             </div>
 
-            {/* segmented Front | Back pill */}
-            <div
-              role="radiogroup"
-              aria-label="Print side"
-              onKeyDown={onPillKey}
-              className="relative mt-3 inline-flex rounded-full border border-carbon/15 bg-white/60 p-1 backdrop-blur-sm"
-            >
-              {pill && (
-                <m.span
-                  aria-hidden
-                  initial={false}
-                  animate={{ x: pill.x, width: pill.w }}
-                  transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 400, damping: 32 }}
-                  className="absolute inset-y-1 left-0 rounded-full bg-carbon"
-                />
-              )}
-              {(["Front", "Back"] as const).map((side, i) => {
-                const on = (side === "Back") === flipped;
-                return (
-                  <button
-                    key={side}
-                    ref={(el) => {
-                      pillRefs.current[i] = el;
-                    }}
-                    type="button"
-                    role="radio"
-                    aria-checked={on}
-                    tabIndex={on ? 0 : -1}
-                    onClick={() => setFlipped(side === "Back")}
-                    className={`label relative z-10 rounded-full px-5 py-2 transition-colors ${
-                      on ? `text-alabaster ${pill ? "" : "bg-carbon"}` : "text-carbon-2 hover:text-carbon"
-                    }`}
-                  >
-                    {side}
-                    {side === "Back" && hasBackPrint && (
-                      <span className={`ml-1.5 text-[0.55rem] ${on ? "text-alabaster/75" : "text-steel-deep"}`}>Print</span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
+            {/* segmented Front | Back pill — only for pieces photographed from behind */}
+            {hasBackPrint ? (
+              <div
+                role="radiogroup"
+                aria-label="Print side"
+                onKeyDown={onPillKey}
+                className="relative mt-3 inline-flex rounded-full border border-carbon/15 bg-white/60 p-1 backdrop-blur-sm"
+              >
+                {pill && (
+                  <m.span
+                    aria-hidden
+                    initial={false}
+                    animate={{ x: pill.x, width: pill.w }}
+                    transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 400, damping: 32 }}
+                    className="absolute inset-y-1 left-0 rounded-full bg-carbon"
+                  />
+                )}
+                {(["Front", "Back"] as const).map((side, i) => {
+                  const on = (side === "Back") === flipped;
+                  return (
+                    <button
+                      key={side}
+                      ref={(el) => {
+                        pillRefs.current[i] = el;
+                      }}
+                      type="button"
+                      role="radio"
+                      aria-checked={on}
+                      tabIndex={on ? 0 : -1}
+                      onClick={() => setFlipped(side === "Back")}
+                      className={`label relative z-10 rounded-full px-5 py-2 transition-colors ${
+                        on ? `text-alabaster ${pill ? "" : "bg-carbon"}` : "text-carbon-2 hover:text-carbon"
+                      }`}
+                    >
+                      {side}
+                      {side === "Back" && hasBackPrint && (
+                        <span className={`ml-1.5 text-[0.55rem] ${on ? "text-alabaster/75" : "text-steel-deep"}`}>Print</span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="label mt-3 flex h-[2.65rem] items-center text-steel-deep">
+                {g.print ? `Printed ${g.print.placements.join(" & ").toLowerCase()}` : g.color}
+              </p>
+            )}
 
             {/* browsing ⇄ studio inspect (sizes, add to bag) */}
             <div className="relative mt-5 min-h-[9rem] w-full">

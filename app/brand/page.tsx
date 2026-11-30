@@ -4,7 +4,7 @@ import JoinDrop from "@/components/JoinDrop";
 import { NoiseBars, NoiseDivider, NoiseMark } from "@/components/Noise";
 import Reveal from "@/components/Reveal";
 import Wordmark from "@/components/Wordmark";
-import { getGarment } from "@/content/garments";
+import { liveGarments } from "@/content/garments";
 import { voice } from "@/content/site";
 
 export const metadata: Metadata = {
@@ -87,7 +87,10 @@ function Token({ children }: { children: string }) {
 }
 
 export default function BrandPage() {
-  const g = getGarment("reprint-tee-01")!;
+  // the style guide shows the newest piece with a cutout, on its hanger and on its own
+  const g = liveGarments()
+    .filter((p) => p.frontImage)
+    .sort((a, b) => b.order - a.order)[0];
   return (
     <div className="mx-auto max-w-7xl px-4 pb-20 pt-12 sm:px-6 md:pt-20">
       <div className="rise">
@@ -294,17 +297,18 @@ export default function BrandPage() {
       <Section id="components" kicker="09" title="Components in the wild">
         <div className="grid gap-6 md:grid-cols-3">
           <div>
-            <p className="label text-steel-deep">Garment cutout · front / back</p>
+            <p className="label text-steel-deep">Garment cutout · on the hanger / on the stage</p>
             <div className="mt-3 grid grid-cols-2 gap-3">
               <div className="studio grain grain-light aspect-[4/5] p-[10%]">
                 <GarmentCutout garment={g} side="front" className="h-full w-full" />
               </div>
-              <div className="studio-dark grain aspect-[4/5] p-[10%]">
-                <GarmentCutout garment={g} side="back" className="h-full w-full" />
+              <div className="studio grain grain-light relative flex aspect-[4/5] items-center justify-center p-[12%]">
+                <div aria-hidden className="disc w-[86%]" />
+                <GarmentCutout garment={g} side="front" hanger={false} sizes="200px" className="relative max-h-full w-auto" />
               </div>
             </div>
             <p className="mt-2 text-xs text-carbon-2">
-              Prints are placed in centimetres from the collar and scale with the body. Photography slots (<Token>frontImage</Token>, <Token>backImage</Token>, <Token>sidePreview</Token>) replace the illustration with no component changes.
+              Background-removed product photos (<Token>frontImage</Token>, <Token>backImage</Token>) hang from the drawn hanger or stand on the disc; pieces shot only on a model use a full-frame <Token>photo</Token>. The procedural render is the fallback.
             </p>
           </div>
           <div>

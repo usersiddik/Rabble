@@ -1,21 +1,30 @@
 import Link from "next/link";
-import GarmentCutout from "./GarmentCutout";
+import { GarmentThumb } from "./GarmentCutout";
+import Photo from "./Photo";
 import Reveal from "./Reveal";
-import { categorySlug, garments, getGarment, liveGarments, type Category } from "@/content/garments";
+import { categories, categorySlug, liveGarments, waitlistGarments, type Garment } from "@/content/garments";
 import { nextDrop } from "@/content/drops";
+import type { PhotoId } from "@/content/photos";
 
-/** each row opens its collection with the category already picked; `hero` is the piece shown beside it */
-const ROWS: { gender: "men" | "women"; category: Category; hero: string }[] = [
-  { gender: "men", category: "Tees", hero: "reprint-tee-01" },
-  { gender: "men", category: "Sweats & Hoods", hero: "static-hoodie" },
-  { gender: "men", category: "Jackets", hero: "second-shift-trucker" },
-  { gender: "women", category: "Tees", hero: "open-invite-tee" },
-  { gender: "women", category: "Sweats & Hoods", hero: "sunstrike-crop-hood" },
-];
+/** one row per gender × category with something on the rail, women's dresses first among hers */
+function rows() {
+  const live = liveGarments();
+  const out: { gender: "men" | "women"; category: (typeof categories)[number]; items: Garment[] }[] = [];
+  for (const gender of ["men", "women"] as const) {
+    const order = gender === "women" ? ["Dresses", ...categories.filter((c) => c !== "Dresses")] : categories;
+    for (const category of order) {
+      const items = live.filter((g) => g.gender === gender && g.category === category);
+      if (items.length) out.push({ gender, category: category as (typeof categories)[number], items });
+    }
+  }
+  return out;
+}
 
 interface RowProps {
   href: string;
-  slug: string;
+  /** the piece shown beside the row, or an editorial photo */
+  garment?: Garment;
+  picture?: PhotoId;
   kicker: string;
   title: string;
   meta: string;
@@ -23,15 +32,13 @@ interface RowProps {
   accent?: "cobalt";
 }
 
-function Row({ href, slug, kicker, title, meta, index, accent }: RowProps) {
-  const garment = getGarment(slug)!;
+function Row({ href, garment, picture, kicker, title, meta, index, accent }: RowProps) {
+  const thumb = garment ? <GarmentThumb garment={garment} sizes="96px" /> : picture ? <Photo id={picture} fill sizes="96px" alt="" /> : null;
   return (
     <li className="border-b hairline">
       <Link href={href} className="group relative grid grid-cols-[4rem_minmax(0,1fr)_auto] items-center gap-4 py-4 md:grid-cols-[3rem_minmax(0,1fr)_auto_7rem] md:gap-8 md:py-6">
         {/* phones: the piece sits at the start of the row; desktop: the index number does */}
-        <span className="studio relative block h-20 w-16 overflow-hidden md:hidden">
-          <GarmentCutout garment={garment} side="front" hanger={false} alt="" className="absolute inset-1.5 h-[calc(100%-0.75rem)] w-[calc(100%-0.75rem)]" />
-        </span>
+        <span className="studio relative block h-20 w-16 overflow-hidden md:hidden">{thumb}</span>
         <span className="label tabular hidden text-steel-deep md:block">{String(index).padStart(2, "0")}</span>
 
         <span className="min-w-0 transition-transform duration-500 ease-[var(--ease-out)] md:group-hover:translate-x-3">
@@ -48,8 +55,8 @@ function Row({ href, slug, kicker, title, meta, index, accent }: RowProps) {
 
         {/* desktop: the piece slips in beside the arrow on hover */}
         <span aria-hidden className="relative hidden h-24 md:block">
-          <span className="absolute inset-0 translate-y-2 opacity-0 transition-[opacity,translate] duration-500 ease-[var(--ease-out)] group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
-            <GarmentCutout garment={garment} side="front" hanger={false} alt="" className="mx-auto h-full w-auto" />
+          <span className="studio absolute inset-0 translate-y-2 overflow-hidden opacity-0 transition-[opacity,translate] duration-500 ease-[var(--ease-out)] group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
+            {thumb}
           </span>
         </span>
         <span className="sr-only">, {meta}</span>
@@ -64,7 +71,8 @@ function Row({ href, slug, kicker, title, meta, index, accent }: RowProps) {
  */
 export default function ShopByCategory() {
   const next = nextDrop();
-  const newest = [...liveGarments()].sort((a, b) => b.order - a.order)[0];
+  const list = rows();
+  const coming = waitlistGarments().find((g) => g.frontImage || g.photo);
 
   return (
     <section className="mx-auto max-w-7xl px-4 py-[var(--space-section)] sm:px-6" aria-labelledby="category-heading">
@@ -76,37 +84,33 @@ export default function ShopByCategory() {
               Shop by piece
             </h2>
           </Reveal>
-          <p className="serif-note mt-4 max-w-xs text-lg text-carbon-2">Tees, sweats and outerwear, printed in Bengaluru in runs of a few hundred.</p>
+          <p className="serif-note mt-4 max-w-xs text-lg text-carbon-2">Printed tees for him and her, dresses for her — and your own design, if you&rsquo;ve got one.</p>
         </Reveal>
 
         <Reveal>
           <ul className="border-t hairline">
-            {ROWS.map(({ gender, category, hero }, i) => {
-              const n = garments.filter((g) => g.gender === gender && g.category === category && g.status === "live").length;
-              return (
-                <Row
-                  key={`${gender}-${category}`}
-                  href={`/${gender}?category=${categorySlug(category)}`}
-                  slug={hero}
-                  kicker={gender === "men" ? "Men" : "Women"}
-                  title={category}
-                  meta={`${n} ${n === 1 ? "piece" : "pieces"}`}
-                  index={i + 1}
-                />
-              );
-            })}
-            {next ? (
+            {list.map(({ gender, category, items }, i) => (
+              <Row
+                key={`${gender}-${category}`}
+                href={`/${gender}?category=${categorySlug(category)}`}
+                garment={items[0]}
+                kicker={gender === "men" ? "Men" : "Women"}
+                title={category}
+                meta={`${items.length} ${items.length === 1 ? "piece" : "pieces"}`}
+                index={i + 1}
+              />
+            ))}
+            <Row href="/custom" picture="printing-press" kicker="Your design" title="Custom tees" meta="From one piece" index={list.length + 1} />
+            {next && (
               <Row
                 href="/drop"
-                slug="static-hoodie-cobalt"
+                garment={coming}
                 kicker={`${next.code} — ${next.name}`}
                 title="On the way"
                 meta={`Lands ${new Date(next.date).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" })}`}
-                index={ROWS.length + 1}
+                index={list.length + 2}
                 accent="cobalt"
               />
-            ) : (
-              <Row href="/new-arrivals" slug={newest.slug} kicker="Just landed" title="New arrivals" meta="See all" index={ROWS.length + 1} />
             )}
           </ul>
         </Reveal>

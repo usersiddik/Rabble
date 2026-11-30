@@ -4,19 +4,25 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import GarmentCutout from "./GarmentCutout";
-import { POSITION_LABEL, describeMark } from "./PrintSpec";
 import { PlusIcon } from "./SpecSheet";
-import { formatINR, getGarment, liveGarments, type Garment } from "@/content/garments";
+import { formatINR, getGarment, hasSide, liveGarments, type Garment } from "@/content/garments";
 
 const QuickView = dynamic(() => import("./QuickView"), { ssr: false });
 
-/** the order the stage turns through; anything else live with a full-back print follows */
-const CURATED = ["reprint-tee-01", "loud-minority-crew", "second-shift-trucker", "sunstrike-crop-hood", "static-hoodie"];
+/** the order the stage turns through; any other qualifying piece follows */
+const CURATED: string[] = [];
 
-function lineup(): Garment[] {
-  const full = liveGarments().filter((g) => g.print.back?.position === "full-back");
-  const picked = CURATED.map((s) => getGarment(s)).filter((g): g is Garment => Boolean(g && full.includes(g)));
-  return [...picked, ...full.filter((g) => !picked.includes(g))];
+/**
+ * Printed tees photographed from behind, shown from behind. Until there are at least three,
+ * the stage shows printed tees from the front instead — it never draws a back it hasn't seen.
+ */
+function lineup(): { pieces: Garment[]; fromBehind: boolean } {
+  const printed = liveGarments().filter((g) => g.print && g.frontImage);
+  const backs = printed.filter((g) => hasSide(g, "back"));
+  const fromBehind = backs.length >= 3;
+  const pool = fromBehind ? backs : printed;
+  const picked = CURATED.map((s) => getGarment(s)).filter((g): g is Garment => Boolean(g && pool.includes(g)));
+  return { pieces: [...picked, ...pool.filter((g) => !picked.includes(g))].slice(0, 6), fromBehind };
 }
 
 const pad2 = (n: number) => String(n).padStart(2, "0");
@@ -28,7 +34,7 @@ const firstSentence = (text: string) => text.match(/^[^.!?]+[.!?]/)?.[0] ?? text
  * for the print, bars to move along, the round "+" to take it.
  */
 export default function BackPrintFeature() {
-  const pieces = lineup();
+  const { pieces, fromBehind } = lineup();
   const [i, setI] = useState(0);
   const [quick, setQuick] = useState(false);
   const swipe = useRef<{ x: number; y: number } | null>(null);
@@ -37,14 +43,14 @@ export default function BackPrintFeature() {
   if (pieces.length === 0) return null;
 
   const g = pieces[i];
-  const back = g.print.back!;
+  const side = fromBehind ? "back" : "front";
   const go = (n: number) => setI((n + pieces.length) % pieces.length);
 
-  const facts = [
-    { label: "Placement", value: POSITION_LABEL[back.position], note: describeMark(back) },
-    { label: "Print size", value: `${back.widthCm} × ${back.heightCm} cm`, note: `${back.fromCollarCm} cm below the collar` },
-    { label: "Ink", value: g.print.inkName, note: g.print.method, swatch: g.print.inkHex },
-    { label: "Cloth", value: `${g.print.gsm} GSM`, note: g.color },
+  const facts: { label: string; value: string; note?: string; swatch?: string }[] = [
+    { label: "Placement", value: g.print!.placements.join(" & "), note: g.print!.artwork },
+    { label: "Print", value: g.print!.method, note: "Printed in Bengaluru" },
+    { label: "Colour", value: g.color, swatch: g.art.colors.body },
+    { label: "Cloth", value: g.gsm ? `${g.gsm} GSM` : g.fabric, note: g.gsm ? g.fabric : undefined },
   ];
 
   return (
@@ -62,9 +68,17 @@ export default function BackPrintFeature() {
         {/* masthead */}
         <div className="flex items-end justify-between gap-6">
           <div>
-            <p className="label text-steel-deep">The back is the front</p>
+            <p className="label text-steel-deep">{fromBehind ? "The back is the front" : "On the stage"}</p>
             <h2 id="backprint-heading" className="display display-md mt-2">
-              Read it <span className="serif-note lowercase text-terracotta">from behind.</span>
+              {fromBehind ? (
+                <>
+                  Read it <span className="serif-note lowercase text-terracotta">from behind.</span>
+                </>
+              ) : (
+                <>
+                  Read it <span className="serif-note lowercase text-terracotta">up close.</span>
+                </>
+              )}
             </h2>
           </div>
           <p className="label tabular hidden text-steel-deep sm:block" aria-hidden>
@@ -113,7 +127,7 @@ export default function BackPrintFeature() {
           >
             <div aria-hidden className="disc w-[94%]" />
             <Link href={`/product/${g.slug}`} key={g.slug} draggable={false} className="stage-in absolute inset-[3%] flex items-center justify-center">
-              <GarmentCutout garment={g} side="back" hanger={false} priority={false} alt={`${g.name} in ${g.color}, seen from the back`} className="h-full w-auto max-w-full drop-shadow-[0_30px_40px_rgb(0_0_0/0.16)]" />
+              <GarmentCutout garment={g} side={side} hanger={false} sizes="(min-width: 1024px) 30rem, 90vw" alt={`${g.name} in ${g.color}, ${side === "back" ? "seen from the back" : "front"}`} className="max-h-full w-auto max-w-full drop-shadow-[0_30px_40px_rgb(0_0_0/0.16)]" />
             </Link>
           </div>
 
@@ -125,7 +139,7 @@ export default function BackPrintFeature() {
                 <dd>
                   {f.swatch && <span aria-hidden className="mr-1.5 inline-block size-2.5 rounded-full border border-carbon/20 align-[-1px]" style={{ background: f.swatch }} />}
                   {f.value}
-                  <small>{f.note}</small>
+                  {f.note && <small>{f.note}</small>}
                 </dd>
               </div>
             ))}
@@ -161,7 +175,7 @@ export default function BackPrintFeature() {
         </div>
       </div>
 
-      {quick && <QuickView garment={g} initialSide="back" onClose={() => setQuick(false)} />}
+      {quick && <QuickView garment={g} initialSide={side} onClose={() => setQuick(false)} />}
     </section>
   );
 }

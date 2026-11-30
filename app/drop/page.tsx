@@ -7,7 +7,7 @@ import JsonLd from "@/components/JsonLd";
 import NotifyMe from "@/components/NotifyMe";
 import { NoiseBars, NoiseDivider } from "@/components/Noise";
 import Reveal from "@/components/Reveal";
-import { byDrop, formatINR } from "@/content/garments";
+import { byDrop, formatINR, keySpecs } from "@/content/garments";
 import { currentDrop, nextDrop } from "@/content/drops";
 import { site } from "@/content/site";
 
@@ -57,7 +57,7 @@ export default function DropPage() {
                   {[
                     ["Drop", next.code.replace("DROP ", "")],
                     ["Pieces", String(next.pieces)],
-                    ["In the run", next.runSize.toLocaleString("en-IN")],
+                    ["For", "Him & her"],
                   ].map(([k, v]) => (
                     <div key={k}>
                       <dt className="micro text-alabaster/50">{k}</dt>
@@ -130,21 +130,15 @@ export default function DropPage() {
                   </p>
                   <p className="prose-editorial mt-4 max-w-md text-base">{g.description}</p>
                   <dl className="tabular mt-4 grid grid-cols-3 gap-3 text-xs">
-                    <div>
-                      <dt className="micro text-steel-deep">Run</dt>
-                      <dd className="mt-0.5">{g.runSize} pcs</dd>
-                    </div>
-                    <div>
-                      <dt className="micro text-steel-deep">Fabric</dt>
-                      <dd className="mt-0.5">{g.print.gsm} GSM</dd>
-                    </div>
-                    <div>
-                      <dt className="micro text-steel-deep">Ink</dt>
-                      <dd className="mt-0.5">{g.print.inkName}</dd>
-                    </div>
+                    {keySpecs(g).slice(0, 3).map((spec) => (
+                      <div key={spec.label}>
+                        <dt className="micro text-steel-deep">{spec.label}</dt>
+                        <dd className="mt-0.5">{spec.value}</dd>
+                      </div>
+                    ))}
                   </dl>
                 </div>
-                <div className="rounded-md border hairline p-5">
+                <div className="rounded-[var(--radius-xs)] border hairline p-5">
                   <p className="label">Notify me</p>
                   <NotifyMe garment={g} compact />
                 </div>

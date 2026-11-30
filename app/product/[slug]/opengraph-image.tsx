@@ -1,5 +1,8 @@
+import { join } from "node:path";
+import sharp from "sharp";
 import { ogImage, OG_SIZE } from "@/lib/og";
 import { formatINR, garments, getGarment } from "@/content/garments";
+import { photo, type PhotoId } from "@/content/photos";
 
 export const alt = "RABBLE garment";
 export const size = OG_SIZE;
@@ -9,36 +12,13 @@ export function generateStaticParams() {
   return garments.map((g) => ({ slug: g.slug }));
 }
 
-/** A flat swatch of the garment + ink, since the illustration is SVG and satori can't render it. */
-function Swatch({ body, ink, back }: { body: string; ink: string; back: boolean }) {
-  return (
-    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 14 }}>
-      <div
-        style={{
-          display: "flex",
-          width: 200,
-          height: 240,
-          borderRadius: 24,
-          background: body,
-          alignItems: back ? "flex-start" : "flex-start",
-          justifyContent: back ? "center" : "flex-end",
-          padding: back ? "56px 22px" : "48px 30px",
-          boxShadow: "0 24px 60px -20px rgba(17,17,17,0.35)",
-        }}
-      >
-        <div
-          style={{
-            display: "flex",
-            width: back ? 124 : 36,
-            height: back ? 56 : 16,
-            borderRadius: 6,
-            background: ink,
-          }}
-        />
-      </div>
-      <div style={{ display: "flex", fontSize: 16, letterSpacing: 3, textTransform: "uppercase", color: "#8E8E93" }}>{back ? "Back" : "Front"}</div>
-    </div>
-  );
+/** The piece's own photo as a PNG data URL (satori can't read WebP). */
+async function picture(id: PhotoId, width: number, height: number, fit: "contain" | "cover") {
+  const png = await sharp(join(process.cwd(), "public", photo(id).src))
+    .resize(width, height, { fit, background: { r: 0, g: 0, b: 0, alpha: 0 } })
+    .png()
+    .toBuffer();
+  return `data:image/png;base64,${png.toString("base64")}`;
 }
 
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
@@ -48,17 +28,21 @@ export default async function Image({ params }: { params: Promise<{ slug: string
     return ogImage({ kicker: "RABBLE", title: "Lost the crowd.", meta: "404" });
   }
   const waitlist = g.status === "waitlist";
+  const id = g.frontImage ?? g.photo;
+  const framed = !g.frontImage;
+  const src = id ? await picture(id, 340, 440, framed ? "cover" : "contain") : undefined;
+
   return ogImage({
     kicker: waitlist ? "Drop 02 — waitlist" : "Drop 01 — live",
     title: g.name,
     note: g.color,
-    meta: `${formatINR(g.price)} · ${g.print.gsm} GSM · ${g.print.inkName} ink · ${g.runSize} in the run`,
+    meta: `${formatINR(g.price)} · ${g.category} · ${g.gender === "women" ? "Women" : "Men"}`,
     tone: waitlist ? "dark" : "light",
-    art: (
-      <div style={{ display: "flex", gap: 20, flexShrink: 0 }}>
-        <Swatch body={g.art.colors.body} ink={g.print.inkHex} back={false} />
-        {g.print.back && <Swatch body={g.art.colors.body} ink={g.print.inkHex} back />}
-      </div>
+    art: src ? (
+      // eslint-disable-next-line @next/next/no-img-element -- satori renders plain <img>
+      <img src={src} width={340} height={440} alt="" style={{ borderRadius: framed ? 18 : 0, objectFit: framed ? "cover" : "contain" }} />
+    ) : (
+      <div style={{ display: "flex", width: 300, height: 380, borderRadius: 24, background: g.art.colors.body }} />
     ),
   });
 }

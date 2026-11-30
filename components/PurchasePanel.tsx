@@ -133,7 +133,7 @@ export default function PurchasePanel({ garment }: { garment: Garment }) {
 
       {garment.stockNote && (
         <p className="mt-3 text-xs font-semibold text-terracotta">
-          {garment.stockNote} of {garment.runSize} in this run.
+          {garment.stockNote} — when they&rsquo;re gone, they&rsquo;re gone.
         </p>
       )}
 
@@ -188,7 +188,10 @@ function Details({ garment }: { garment: Garment }) {
             +
           </span>
         </summary>
-        <p className="mt-3 text-sm text-carbon-2">{garment.print.fabric}.</p>
+        <p className="mt-3 text-sm text-carbon-2">
+          {garment.fabric}
+          {garment.gsm ? `, ${garment.gsm} GSM` : ""}.
+        </p>
         <p className="mt-2 text-sm text-carbon-2">Cold wash, inside out, line dry. No iron on the ink. Treat it mean, keep it keen.</p>
       </details>
       <details className="group py-4">

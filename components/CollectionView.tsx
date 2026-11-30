@@ -187,7 +187,7 @@ export default function CollectionView({ title, tagline, blurb, garments, cover 
               <div className="grid gap-6 md:grid-cols-[1fr_auto] md:items-center">
                 <div>
                   <p className="label text-alabaster/50">
-                    {d.pieces} pieces · {d.runSize} in the run · lands {new Date(d.date).toLocaleDateString("en-IN", { day: "numeric", month: "long" })}
+                    {d.pieces} pieces · lands {new Date(d.date).toLocaleDateString("en-IN", { day: "numeric", month: "long" })}
                   </p>
                   <p className="serif-note mt-2 text-2xl">The waitlist gets the link an hour early.</p>
                 </div>

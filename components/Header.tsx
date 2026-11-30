@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useCart } from "@/lib/cart";
 import { useDialog } from "@/lib/useDialog";
-import { categories, categorySlug, formatINR, garments, getGarment } from "@/content/garments";
+import { categories, categorySlug, formatINR, garments, liveGarments } from "@/content/garments";
 import { nextDrop } from "@/content/drops";
 import { nav, site } from "@/content/site";
 import GarmentCutout from "./GarmentCutout";
@@ -20,7 +20,10 @@ const landsOn = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day
 /* ———————————————————— desktop: the Collections panel ———————————————————— */
 
 function CollectionsPanel({ id, onNavigate }: { id: string; onNavigate: () => void }) {
-  const feature = getGarment("reprint-tee-01")!;
+  // a piece photographed from behind if there is one, else the newest cutout on the rail
+  const cutouts = liveGarments().filter((g) => g.frontImage).sort((a, b) => b.order - a.order);
+  const feature = cutouts.find((g) => g.backImage) ?? cutouts[0];
+  const side = feature?.backImage ? "back" : "front";
   return (
     <div id={id} className="panel-down absolute inset-x-0 top-full hidden lg:block border-y hairline bg-alabaster shadow-[0_30px_60px_-40px_rgb(17_17_17/0.35)]">
       <div className="mx-auto grid max-w-7xl grid-cols-[1fr_1fr_1fr_17rem] gap-10 px-6 py-10">
@@ -73,16 +76,18 @@ function CollectionsPanel({ id, onNavigate }: { id: string; onNavigate: () => vo
             )}
           </div>
         ))}
-        <Link href={`/product/${feature.slug}`} onClick={onNavigate} className="group/f relative block overflow-hidden bg-alabaster-2 p-5">
-          <div aria-hidden className="disc w-[68%] !top-[38%]" />
-          <div className="relative mx-auto h-40 transition-transform duration-700 ease-[var(--ease-out)] group-hover/f:-translate-y-1">
-            <GarmentCutout garment={feature} side="back" hanger={false} alt="" className="mx-auto h-full w-auto" />
-          </div>
-          <p className="label relative mt-3 text-steel-deep">Read it from behind</p>
-          <p className="relative mt-1 text-sm font-semibold">
-            {feature.name} <span className="tabular font-normal text-steel-deep">· {formatINR(feature.price)}</span>
-          </p>
-        </Link>
+        {feature && (
+          <Link href={`/product/${feature.slug}`} onClick={onNavigate} className="group/f relative block overflow-hidden bg-alabaster-2 p-5">
+            <div aria-hidden className="disc w-[68%] !top-[38%]" />
+            <div className="relative mx-auto h-40 transition-transform duration-700 ease-[var(--ease-out)] group-hover/f:-translate-y-1">
+              <GarmentCutout garment={feature} side={side} hanger={false} sizes="240px" alt="" className="mx-auto h-full w-auto" />
+            </div>
+            <p className="label relative mt-3 text-steel-deep">{side === "back" ? "Read it from behind" : "New on the rail"}</p>
+            <p className="relative mt-1 text-sm font-semibold">
+              {feature.name} <span className="tabular font-normal text-steel-deep">· {formatINR(feature.price)}</span>
+            </p>
+          </Link>
+        )}
       </div>
     </div>
   );
