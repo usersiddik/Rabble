@@ -1,12 +1,15 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
+import Colorways from "./Colorways";
 import GarmentCutout from "./GarmentCutout";
-import { useCart } from "@/lib/cart";
+import { PlusIcon } from "./SpecSheet";
 import { badgeLabel, formatINR, hasSide, type Garment } from "@/content/garments";
 
-const QUICK_SIZES = ["S", "M", "L", "XL"];
+// the quick view only ships once somebody asks for it
+const QuickView = dynamic(() => import("./QuickView"), { ssr: false });
 
 interface FlipCardProps {
   garment: Garment;
@@ -18,36 +21,23 @@ interface FlipCardProps {
 /**
  * Collection card. Tees with a back print turn to it on hover (pointer devices) —
  * the two-view showcase is for T-shirts; everything else shows its front. The
- * product page has every view. Live pieces get a slide-up quick-add size bar on
- * hover / keyboard focus.
+ * pale disc comes up behind the piece being looked at. The round "+" is always
+ * there (touch included) and opens the quick view: both sides, sizes, the bag.
  */
 export default function FlipCard({ garment, priority = false, showDrop = false }: FlipCardProps) {
-  const { add } = useCart();
-  const [added, setAdded] = useState<string | null>(null);
-  const addedTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const [quick, setQuick] = useState(false);
   const canFlip = garment.category === "Tees" && hasSide(garment, "back");
   const waitlist = garment.status === "waitlist";
   const badge = badgeLabel(garment);
-  const quickSizes = garment.sizes.filter((s) => QUICK_SIZES.includes(s));
-
-  useEffect(() => () => clearTimeout(addedTimer.current), []);
-
-  const quickAdd = (size: string) => {
-    add(garment.slug, size, 1);
-    setAdded(size);
-    clearTimeout(addedTimer.current);
-    addedTimer.current = setTimeout(() => setAdded(null), 1400);
-  };
 
   return (
-    <article className="group">
-      <div className={`studio grain-light grain relative aspect-[4/5] overflow-hidden ${canFlip ? "flip" : ""}`}>
-        <Link
-          href={`/product/${garment.slug}`}
-          className="absolute inset-0 z-[2] block p-[8%] outline-offset-[-4px]"
-        >
+    <article className="group relative">
+      <div className={`studio relative aspect-[4/5] overflow-hidden ${canFlip ? "flip" : ""}`}>
+        <div aria-hidden className="disc disc--soft w-[78%]" />
+        <Link href={`/product/${garment.slug}`} className="absolute inset-0 z-[2] block p-[9%] outline-offset-[-4px]">
           <span className="sr-only">
             {garment.name}, {garment.color}, {formatINR(garment.price)}
+            {waitlist ? " — Drop 02 waitlist" : ""}
           </span>
           <div className="flip-inner h-full w-full">
             <div className="flip-face flex h-full w-full items-center justify-center">
@@ -71,55 +61,48 @@ export default function FlipCard({ garment, priority = false, showDrop = false }
           </span>
         )}
 
-        {/* quick-add size bar */}
-        {garment.status === "live" && quickSizes.length > 0 && (
-          <div className={`pointer-events-none absolute inset-x-0 bottom-2 z-[3] translate-y-2 px-2 opacity-0 transition-[opacity,translate] duration-300 ease-[var(--ease-out)] group-focus-within:pointer-events-auto group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:translate-y-0 group-hover:opacity-100`}>
-            <div role="group" aria-label={`Quick add ${garment.name}`} className="flex items-center justify-center gap-1 rounded-full bg-alabaster/95 p-1 shadow-[var(--shadow-lift)] backdrop-blur-sm lg:justify-start">
-              <span className="micro hidden pl-3 pr-1 text-steel-deep lg:inline" aria-live="polite">
-                {added ? "Added" : "Quick add"}
-              </span>
-              <div className="flex gap-1 lg:ml-auto">
-                {quickSizes.map((s) => (
-                  <button
-                    key={s}
-                    type="button"
-                    aria-label={`Add size ${s} to bag`}
-                    onClick={() => quickAdd(s)}
-                    className={`tabular size-7 rounded-full text-[0.65rem] font-semibold transition-colors ${
-                      added === s ? "bg-terracotta text-alabaster" : "hover:bg-carbon hover:text-alabaster"
-                    }`}
-                  >
-                    {added === s ? "✓" : s}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
+        {canFlip && (
+          <span aria-hidden className="micro pointer-events-none absolute bottom-3.5 left-3.5 z-[3] hidden text-steel-deep opacity-0 transition-opacity duration-300 [@media(hover:hover)]:block group-hover:opacity-100">
+            Back print
+          </span>
         )}
+
+        <button
+          type="button"
+          onClick={() => setQuick(true)}
+          aria-haspopup="dialog"
+          className="btn-round absolute bottom-2.5 right-2.5 z-[3] !size-10 shadow-[var(--shadow-lift)] md:bottom-3 md:right-3 md:!size-11"
+        >
+          <PlusIcon />
+          <span className="sr-only">
+            Quick view: {garment.name}, {garment.color}
+          </span>
+        </button>
       </div>
 
       <div className="mt-3 flex items-baseline justify-between gap-3">
-        <h3 className="text-sm font-semibold leading-snug">
-          <Link href={`/product/${garment.slug}`} className="group-hover:text-terracotta">
+        <h3 className="min-w-0 text-[0.8125rem] font-semibold leading-snug md:text-sm">
+          <Link href={`/product/${garment.slug}`} className="transition-colors hover:text-terracotta">
             {garment.name}
           </Link>
         </h3>
-        <p className="tabular shrink-0 text-sm">
-          {garment.compareAt && (
-            <span className="mr-1.5 text-steel-deep line-through">{formatINR(garment.compareAt)}</span>
-          )}
+        <p className="tabular shrink-0 text-[0.8125rem] md:text-sm">
+          {garment.compareAt && <span className="mr-1.5 text-steel-deep line-through">{formatINR(garment.compareAt)}</span>}
           {formatINR(garment.price)}
         </p>
       </div>
-      <p className="mt-0.5 flex items-center gap-2 text-xs text-steel-deep">
-        {garment.color}
-        {showDrop && (
+      <p className="mt-1 flex items-center gap-2 text-xs text-steel-deep">
+        <span className="truncate">{garment.color}</span>
+        <Colorways garment={garment} mode="dots" />
+        {(showDrop || waitlist) && (
           <>
             <span aria-hidden>·</span>
-            <span className={waitlist ? "text-cobalt" : ""}>{waitlist ? "Waitlist" : `Drop 0${garment.drop}`}</span>
+            <span className={`shrink-0 ${waitlist ? "text-cobalt" : ""}`}>{waitlist ? "Waitlist" : `Drop 0${garment.drop}`}</span>
           </>
         )}
       </p>
+
+      {quick && <QuickView garment={garment} onClose={() => setQuick(false)} />}
     </article>
   );
 }

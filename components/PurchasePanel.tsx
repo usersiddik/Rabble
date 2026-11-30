@@ -20,6 +20,9 @@ export default function PurchasePanel({ garment }: { garment: Garment }) {
   const [error, setError] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
   const [stickyVisible, setStickyVisible] = useState(false);
+  const [added, setAdded] = useState<string | null>(null);
+  const addedTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(addedTimer.current), []);
   const anchorRef = useRef<HTMLDivElement>(null);
   const sizeRef = useRef<HTMLDivElement>(null);
 
@@ -43,6 +46,9 @@ export default function PurchasePanel({ garment }: { garment: Garment }) {
     }
     add(garment.slug, size, qty);
     setQty(1);
+    setAdded(size);
+    clearTimeout(addedTimer.current);
+    addedTimer.current = setTimeout(() => setAdded(null), 2200);
   };
 
   if (waitlist) {
@@ -58,10 +64,10 @@ export default function PurchasePanel({ garment }: { garment: Garment }) {
     <div>
       {/* size */}
       {!oneSize && (
-        <div className="mt-8" ref={sizeRef}>
+        <div className="mt-7" ref={sizeRef}>
           <div className="flex items-baseline justify-between">
             <span className="label" id="size-label">
-              Size{size ? ` — ${size}` : ""}
+              Size{size ? <span className="font-normal normal-case tracking-normal text-steel-deep"> — {size}</span> : null}
             </span>
             <button
               type="button"
@@ -71,7 +77,7 @@ export default function PurchasePanel({ garment }: { garment: Garment }) {
               Size guide
             </button>
           </div>
-          <div role="radiogroup" aria-labelledby="size-label" aria-describedby={error ? "size-error" : undefined} className="mt-3 flex flex-wrap gap-2">
+          <div role="radiogroup" aria-labelledby="size-label" aria-describedby={error ? "size-error" : undefined} className="mt-3 grid grid-cols-6 gap-1.5">
             {garment.sizes.map((s) => (
               <button
                 key={s}
@@ -82,7 +88,7 @@ export default function PurchasePanel({ garment }: { garment: Garment }) {
                   setSize(s);
                   setError(false);
                 }}
-                className="pill tabular min-w-[3rem] px-4 py-2.5 text-sm font-medium"
+                className="pill tabular h-12 text-sm font-medium"
               >
                 {s}
               </button>
@@ -97,7 +103,7 @@ export default function PurchasePanel({ garment }: { garment: Garment }) {
       )}
 
       {/* qty + add */}
-      <div className="mt-8 flex gap-3" ref={anchorRef}>
+      <div className="mt-5 flex gap-2.5" ref={anchorRef}>
         <div className="flex items-center rounded-full border hairline">
           <button type="button" aria-label="Decrease quantity" onClick={() => setQty((q) => Math.max(1, q - 1))} className="px-4 py-3 hover:text-terracotta">
             −
@@ -109,8 +115,19 @@ export default function PurchasePanel({ garment }: { garment: Garment }) {
             +
           </button>
         </div>
-        <button type="button" onClick={handleAdd} className="btn btn-carbon flex-1">
-          Add to bag
+        <button type="button" onClick={handleAdd} className={`btn flex-1 !py-4 ${added ? "btn-terracotta" : "btn-carbon"}`} aria-live="polite">
+          {added ? (
+            <>
+              <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden>
+                <path className="draw-check" d="M3 8.5l3.2 3L13 4.5" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              Added — size {added}
+            </>
+          ) : size ? (
+            `Add to bag — ${formatINR(garment.price * qty)}`
+          ) : (
+            "Add to bag"
+          )}
         </button>
       </div>
 
@@ -120,10 +137,17 @@ export default function PurchasePanel({ garment }: { garment: Garment }) {
         </p>
       )}
 
-      <ul className="mt-5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-carbon-2">
-        <li>UPI · Cards · COD</li>
-        <li>Free shipping over {formatINR(site.freeShippingOver)}</li>
-        <li>{site.returnsWindowDays}-day returns</li>
+      <ul className="mt-6 grid grid-cols-1 gap-px overflow-hidden rounded-[var(--radius-xs)] border hairline bg-[var(--hairline)] text-xs sm:grid-cols-3">
+        {[
+          ["Delivery", `Metros ${site.deliveryMetroDays} days, rest of India ${site.deliveryRestDays}`],
+          ["Returns", `${site.returnsWindowDays} days, exchanges over WhatsApp`],
+          ["Payment", site.payments.join(" · ")],
+        ].map(([k, v]) => (
+          <li key={k} className="bg-alabaster px-4 py-3">
+            <span className="micro block text-steel-deep">{k}</span>
+            <span className="mt-1 block leading-snug text-carbon-2">{v}</span>
+          </li>
+        ))}
       </ul>
 
       <Details garment={garment} />
@@ -145,8 +169,8 @@ export default function PurchasePanel({ garment }: { garment: Garment }) {
               {size ? ` · ${size}` : " · pick a size"}
             </p>
           </div>
-          <button type="button" onClick={handleAdd} tabIndex={stickyVisible ? 0 : -1} className="btn btn-carbon">
-            Add to bag
+          <button type="button" onClick={handleAdd} tabIndex={stickyVisible ? 0 : -1} className={`btn ${added ? "btn-terracotta" : "btn-carbon"}`}>
+            {added ? "Added ✓" : size ? "Add to bag" : "Choose size"}
           </button>
         </div>
       </div>
@@ -156,7 +180,7 @@ export default function PurchasePanel({ garment }: { garment: Garment }) {
 
 function Details({ garment }: { garment: Garment }) {
   return (
-    <div className="mt-10 divide-y hairline border-y hairline">
+    <div className="mt-8 divide-y hairline border-y hairline">
       <details className="group py-4">
         <summary className="label flex cursor-pointer list-none items-center justify-between">
           Fabric &amp; care

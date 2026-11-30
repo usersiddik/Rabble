@@ -22,7 +22,9 @@ export function noiseBars(seed: number, count: number): number[] {
     const t = i / Math.max(1, count - 1);
     const envelope = 0.35 + 0.65 * Math.exp(-Math.pow((t - 0.42) * 2.6, 2));
     const jitter = 0.25 + rand() * 0.75;
-    out.push(Math.min(1, envelope * jitter + (i % 5 === 0 ? 0.15 : 0)));
+    // rounded: Math.exp can differ in the last bit between Node and the browser,
+    // which would make the server's SVG disagree with the client's (a hydration mismatch)
+    out.push(Math.round(Math.min(1, envelope * jitter + (i % 5 === 0 ? 0.15 : 0)) * 1e4) / 1e4);
   }
   return out;
 }

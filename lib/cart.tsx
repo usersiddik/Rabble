@@ -31,6 +31,8 @@ interface CartContextValue {
   setQty: (slug: string, size: string, qty: number) => void;
   clear: () => void;
   drawerOpen: boolean;
+  /** the line just added — the drawer confirms it; null when the bag was opened by hand */
+  lastAdded: BagLine | null;
   openDrawer: () => void;
   closeDrawer: () => void;
 }
@@ -42,6 +44,7 @@ const STORAGE_KEY = "rabble-bag-v1";
 export function CartProvider({ children }: { children: ReactNode }) {
   const [lines, setLines] = useState<BagLine[]>([]);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [lastAdded, setLastAdded] = useState<BagLine | null>(null);
   const hydrated = useRef(false);
 
   useEffect(() => {
@@ -80,6 +83,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       }
       return [...prev, { slug, size, qty }];
     });
+    setLastAdded({ slug, size, qty });
     setDrawerOpen(true);
   }, []);
 
@@ -95,8 +99,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const clear = useCallback(() => setLines([]), []);
-  const openDrawer = useCallback(() => setDrawerOpen(true), []);
-  const closeDrawer = useCallback(() => setDrawerOpen(false), []);
+  const openDrawer = useCallback(() => {
+    setLastAdded(null);
+    setDrawerOpen(true);
+  }, []);
+  const closeDrawer = useCallback(() => {
+    setDrawerOpen(false);
+    setLastAdded(null);
+  }, []);
 
   const value = useMemo<CartContextValue>(() => {
     const detailed = lines
@@ -111,10 +121,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
       setQty,
       clear,
       drawerOpen,
+      lastAdded,
       openDrawer,
       closeDrawer,
     };
-  }, [lines, drawerOpen, add, remove, setQty, clear, openDrawer, closeDrawer]);
+  }, [lines, drawerOpen, lastAdded, add, remove, setQty, clear, openDrawer, closeDrawer]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

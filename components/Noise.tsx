@@ -44,7 +44,7 @@ export function NoiseBars({ seed = 1, count = 24, tone = "current", className, a
       {title && <title>{title}</title>}
       <g fill={FILL[tone]}>
         {bars.map((v, i) => {
-          const bh = Math.max(h * 0.08, v * h);
+          const bh = Math.round(Math.max(h * 0.08, v * h) * 1e3) / 1e3;
           return <rect key={i} x={i * gap} y={h - bh} width={bw} height={bh} rx={bw / 3} />;
         })}
       </g>

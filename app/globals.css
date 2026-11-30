@@ -250,6 +250,199 @@ body {
   background: var(--color-carbon);
 }
 
+/* the round "+" — add / quick view, the one action a product surface always offers */
+.btn-round {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex-shrink: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-carbon);
+  color: var(--color-alabaster);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-base) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+.btn-round:hover {
+  background: var(--color-terracotta);
+}
+.btn-round:active {
+  transform: scale(0.92);
+}
+.btn-round svg {
+  transition: transform var(--duration-base) var(--ease-out);
+}
+@media (hover: hover) {
+  .btn-round:hover svg {
+    transform: rotate(90deg);
+  }
+}
+
+/* text link with a hairline that draws in on hover */
+.link-line {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+  padding-bottom: 2px;
+  transition: background-size var(--duration-slow) var(--ease-out), color var(--duration-base) var(--ease-out);
+}
+@media (hover: hover) {
+  .link-line:hover {
+    background-size: 0% 1px;
+    background-position: 100% 100%;
+  }
+}
+
+/* ——— the second register: light, quiet type for product facts (names on the stage, prices) ——— */
+
+.title-light {
+  font-family: var(--font-sans);
+  font-weight: 300;
+  letter-spacing: -0.025em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+.price-light {
+  font-family: var(--font-sans);
+  font-weight: 300;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: var(--color-steel-deep);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ——— spec sheet: label over value, the swing-tag of the page ——— */
+
+.spec-sheet {
+  display: grid;
+  gap: 1.1rem 1.5rem;
+}
+.spec-sheet dt {
+  font-size: var(--text-micro);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-steel-deep);
+}
+.spec-sheet dd {
+  margin-top: 0.3rem;
+  font-size: var(--text-caption);
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--color-carbon);
+}
+.spec-sheet dd small {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--color-steel-deep);
+}
+
+/* ——— segmented pagination: one bar per piece, the current one longer and darker ——— */
+
+.seg {
+  display: inline-flex;
+  height: 1.5rem;
+  width: 1.5rem;
+  align-items: center;
+  cursor: pointer;
+  transition: width var(--duration-slow) var(--ease-out);
+}
+.seg > span {
+  display: block;
+  height: 2px;
+  width: 100%;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--color-carbon) 16%, transparent);
+  transition: background-color var(--duration-base) var(--ease-out);
+}
+.seg:hover > span {
+  background: color-mix(in srgb, var(--color-carbon) 45%, transparent);
+}
+.seg[aria-current="true"] {
+  width: 3rem;
+}
+.seg[aria-current="true"] > span {
+  background: var(--color-carbon);
+}
+
+/* ——— the stage disc: a pale spotlight behind the garment being looked at ——— */
+
+.disc {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  translate: -50% -50%;
+  background: radial-gradient(circle at 50% 38%, #ffffff 0%, color-mix(in srgb, #ffffff 78%, var(--color-alabaster)) 62%, color-mix(in srgb, #ffffff 40%, var(--color-alabaster)) 100%);
+  box-shadow:
+    0 40px 80px -40px rgb(17 17 17 / 0.16),
+    inset 0 -18px 40px -24px rgb(17 17 17 / 0.08);
+  pointer-events: none;
+}
+.disc--soft {
+  opacity: 0;
+  scale: 0.9;
+  transition:
+    opacity var(--duration-slow) var(--ease-out),
+    scale var(--duration-slow) var(--ease-out);
+}
+.disc--soft.is-on,
+.group:hover .disc--soft {
+  opacity: 1;
+  scale: 1;
+}
+
+/* ——— sheets & panels ——— */
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes panel-down {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+.panel-down {
+  animation: panel-down 0.35s var(--ease-out) both;
+}
+/* a dialog that is a bottom sheet on phones and a centred card above */
+.sheet {
+  animation: sheet-up 0.45s var(--ease-out) both;
+}
+@media (min-width: 768px) {
+  .sheet {
+    animation: page-in 0.35s var(--ease-out) both;
+  }
+}
+
+/* a new piece arriving on the feature stage: rises off the disc */
+@keyframes stage-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+  }
+}
+.stage-in {
+  animation: stage-in 0.8s var(--ease-out) both;
+}
+@keyframes copy-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.copy-in {
+  animation: copy-in 0.6s var(--ease-out) both;
+  animation-delay: var(--copy-delay, 0ms);
+}
+
 /* ——— focus ——— */
 
 :focus-visible {
@@ -295,7 +488,7 @@ body {
   background:
     radial-gradient(120% 90% at 50% 100%, color-mix(in srgb, var(--color-alabaster-3) 70%, transparent), transparent 70%),
     var(--color-alabaster-2);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-xs);
 }
 .studio-dark {
   background:
@@ -680,7 +873,11 @@ body {
 .skip-link {
   position: absolute;
   left: 1rem;
-  top: -100%;
+  top: 0.75rem;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-0.5rem);
+  transition: opacity var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
   z-index: 100;
   background: var(--color-carbon);
   color: var(--color-alabaster);
@@ -688,7 +885,9 @@ body {
   border-radius: var(--radius-sm);
 }
 .skip-link:focus {
-  top: 1rem;
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -705,7 +904,11 @@ body {
   .rack-enter,
   .reveal-mask-inner,
   .mask-up,
-  .viewer-face {
+  .viewer-face,
+  .panel-down,
+  .sheet,
+  .stage-in,
+  .copy-in {
     opacity: 1;
     transform: none;
     animation: none;
@@ -717,7 +920,11 @@ body {
   }
   .img-frame img,
   .flip-inner,
-  .garment-side-shade {
+  .garment-side-shade,
+  .disc--soft,
+  .seg,
+  .link-line,
+  .btn-round svg {
     transition: none;
   }
   .parallax {

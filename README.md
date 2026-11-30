@@ -8,16 +8,33 @@ cp .env.example .env.local   # optional: Resend keys for the waitlist
 npm run dev
 ```
 
-- `/` garment-rack hero, Men / Women showcase, shop by category, drop teaser
+- `/` garment-rack hero, Men / Women showcase, "Read it from behind" back-print stage, new this week, the index (shop by piece), drop teaser, manifesto band
 - `/brand` living style guide (tokens in `app/globals.css`)
 - `/about` manifesto
-- `/men`, `/women`, `/new-arrivals` collections (`?category=tees|sweats-hoods|jackets` preselects a filter); tee cards turn to their back print on hover
-- `/product/[slug]` garment viewer, print spec, size guide
+- `/men`, `/women`, `/new-arrivals` collections (`?category=tees|sweats-hoods|jackets` picks a filter, on arrival and on later links to the same page); tee cards turn to their back print on hover; every card's round **+** opens the quick view
+- `/product/[slug]` garment viewer on the stage disc, colourways, sizes, print spec, size guide
 - `/drop` countdown and per-piece notify
 - `/lookbook` editorial chapters
 - `/shipping-returns`, `/exchanges`, `/size-help`, `/faq`, `/privacy`, `/terms`
 
 Content lives in `content/`; see `docs/README.md` for the content model and screenshots per area.
+
+## Design language
+
+Two registers of type, one stage.
+
+- **Loud** — Archivo Expanded 800, uppercase (`.display`): the brand talking. Headlines, product names on lists and pages.
+- **Quiet** — Archivo 300 (`.title-light`, `.price-light`): the facts. Prices everywhere, product names on the back-print stage.
+- **The stage disc** (`.disc`, `.disc--soft`): a pale spotlight behind whichever garment is being looked at — the active hanger, a hovered card, the product viewer, the quick view.
+- **The swing-tag** (`<SpecSheet>` / `.spec-sheet`): label over value, four facts drawn from the catalogue by `keySpecs()` — fit, fabric, print, run.
+- **Segmented bars** (`.seg`): where you are in a sequence (the rail, the back-print stage). Each bar is a button.
+- **The round +** (`.btn-round`): the one action a product surface always offers. Visible on touch, not hover-only.
+
+Header: Men · Women · **Collections** (a panel: the drops, by-piece links for men and women, the story) · Drop 02, with a bag pill that shows the subtotal. Phones get a full-screen menu. Every dialog (bag, quick view, size guide, menu) shares `lib/useDialog.ts`: focus in, Tab trapped, Escape out, focus back.
+
+Colourways are catalogue entries that share a name (`colorways()` in `content/garments.ts`) — add a colour by adding an entry.
+
+`/product/[slug]` and `/[collection]` await `params` inside `<Suspense>` and export `ensureStatic = "navigation"`, so listed paths are fully prerendered and an unknown slug still answers with a real 404.
 
 ## Garment rack hero
 
@@ -29,7 +46,11 @@ Content lives in `content/`; see `docs/README.md` for the content model and scre
 - Desktop: hover + drag to scroll. Mobile: native swipe, the active hanger stays centred, tap to open, tap again to flip.
 - Keyboard: every hanger is a tab stop, Enter/Space opens then flips. `prefers-reduced-motion` drops the springs and sway.
 - Slot sizes live in the `.rack` CSS variables (`app/globals.css`) so the server render is already the right size on every breakpoint — keep them in step with `DESKTOP` / `LAPTOP` / `TABLET` / `MOBILE` in the component. `LAPTOP` (≥1024px wide, ≤900px tall) keeps the name and shop button above the fold.
-- `HeroEditorialBanner` sits under it: photo-free (the backs of three pieces over the noise motif) until the campaign is shot; pass `image` to swap in a photograph.
+- Under the rail, a three-part sheet: name and price (left), segmented bars + Front | Back + actions (centre), the swing-tag (right, desktop). The pale disc comes up behind the active hanger.
+
+## Read it from behind
+
+`components/BackPrintFeature.tsx` — the campaign stage. One live piece with a full-back print at a time, turned round on the disc in a grey field: light-type name and price, a placement sheet (position, print size, ink, cloth) from the print spec, segmented bars, swipe on touch, ←/→ on keyboard, and the round **+** opening the quick view on the back. The order is `CURATED` in the component; any other live full-back piece follows.
 
 **The lineups** are `lib/rack.ts`: catalogue slugs per filter, the piece each opens on, and the rail copy (tag, fit · fabric line). Colours, prints and prices come from `content/garments.ts`; every rack piece must be live.
 

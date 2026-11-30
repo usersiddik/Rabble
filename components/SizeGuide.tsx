@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useDialog } from "@/lib/useDialog";
 import { SIZE_GUIDE } from "@/content/garments";
 
 /** Size table — used inline on /size-help and as a dialog on product pages. */
@@ -31,38 +31,7 @@ export function SizeTable({ compact = false }: { compact?: boolean }) {
 }
 
 export function SizeGuideDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const panelRef = useRef<HTMLDivElement>(null);
-  const returnFocus = useRef<HTMLElement | null>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    returnFocus.current = document.activeElement as HTMLElement | null;
-    const panel = panelRef.current;
-    panel?.focus();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-      if (e.key === "Tab" && panel) {
-        const focusables = panel.querySelectorAll<HTMLElement>("button, [href], input, [tabindex]:not([tabindex='-1'])");
-        const first = focusables[0];
-        const last = focusables[focusables.length - 1];
-        if (!first || !last) return;
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
-      }
-    };
-    document.addEventListener("keydown", onKey);
-    document.documentElement.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.documentElement.style.overflow = "";
-      returnFocus.current?.focus();
-    };
-  }, [open, onClose]);
+  const panelRef = useDialog<HTMLDivElement>(open, onClose);
 
   if (!open) return null;
 
@@ -81,8 +50,8 @@ export function SizeGuideDialog({ open, onClose }: { open: boolean; onClose: () 
         aria-modal="true"
         aria-labelledby="size-guide-title"
         tabIndex={-1}
-        className="relative w-full max-w-sm rounded-md bg-alabaster p-6 shadow-[var(--shadow-float)] outline-none"
-        style={{ animation: "page-in 0.3s both" }}
+        className="relative w-full max-w-sm rounded-[var(--radius-xs)] bg-alabaster p-6 shadow-[var(--shadow-float)] outline-none"
+        style={{ animation: "page-in 0.3s var(--ease-out) both" }}
       >
         <div className="flex items-center justify-between">
           <h2 id="size-guide-title" className="display text-xl">

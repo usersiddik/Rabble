@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import CollectionView from "@/components/CollectionView";
 import JsonLd from "@/components/JsonLd";
 import { byGender, newArrivals, type Garment } from "@/content/garments";
@@ -33,6 +34,12 @@ const COLLECTIONS: Record<string, CollectionConfig> = {
   },
 };
 
+/**
+ * Every real path is in generateStaticParams. 'navigation' makes an unlisted path wait for its
+ * complete render instead of streaming a shell, so notFound() still answers with a real 404.
+ */
+export const ensureStatic = "navigation";
+
 export function generateStaticParams() {
   return Object.keys(COLLECTIONS).map((collection) => ({ collection }));
 }
@@ -48,7 +55,16 @@ export async function generateMetadata({ params }: { params: Promise<{ collectio
   };
 }
 
-export default async function CollectionPage({ params }: { params: Promise<{ collection: string }> }) {
+/** The shell paints at once; the collection streams in behind it (all three are prebuilt). */
+export default function CollectionPage({ params }: { params: Promise<{ collection: string }> }) {
+  return (
+    <Suspense fallback={<div className="mx-auto min-h-[70vh] max-w-7xl px-4 pt-14 sm:px-6" aria-hidden><div className="h-16 w-64 animate-pulse bg-alabaster-2" /></div>}>
+      <Collection params={params} />
+    </Suspense>
+  );
+}
+
+async function Collection({ params }: { params: Promise<{ collection: string }> }) {
   const { collection } = await params;
   const config = COLLECTIONS[collection];
   if (!config) notFound();

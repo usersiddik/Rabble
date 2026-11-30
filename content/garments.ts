@@ -548,6 +548,30 @@ export function related(garment: Garment, count = 4): Garment[] {
   return [...sameCat, ...sameGender].slice(0, count);
 }
 
+/**
+ * Every colourway of a piece: catalogue entries that share its name, this one included,
+ * in catalogue order. A piece with one colourway returns a single entry.
+ */
+export function colorways(garment: Garment): Garment[] {
+  return garments.filter((g) => g.name === garment.name);
+}
+
+/** The few facts a shopper reads first, drawn from the catalogue — fit, fabric, print, run. */
+export function keySpecs(garment: Garment): { label: string; value: string; note?: string }[] {
+  const { print } = garment;
+  // "Relaxed. Drops one size roomier…" → "Relaxed"; the full fit note stays on the product page
+  const fit = garment.fit.split(/[.,]/)[0].trim();
+  // "100% combed cotton jersey, 240 GSM, pre-shrunk" → "100% combed cotton jersey"
+  const cloth = print.fabric.split(",")[0].trim();
+  const placements = [print.front && "front", print.back && "back"].filter(Boolean).join(" & ");
+  return [
+    { label: "Fit", value: fit },
+    { label: "Fabric", value: cloth.includes("oz") ? cloth.replace(/^100% cotton /, "") : `${print.gsm} GSM`, note: cloth.includes("oz") ? undefined : cloth },
+    { label: "Print", value: `${print.inkName} ink`, note: `${print.method}${placements ? `, ${placements}` : ""}` },
+    { label: "Run", value: `${garment.runSize} pieces`, note: "One run, no restocks" },
+  ];
+}
+
 export function hasSide(garment: Garment, side: Side): boolean {
   return side === "front" ? true : Boolean(garment.print.back || garment.backImage);
 }

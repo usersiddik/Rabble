@@ -66,5 +66,5 @@ Full homepage: [desktop](screenshots/01-home-desktop.png) · [mobile](screenshot
 
 ### Follow-ups
 - Real cutout photography: set `frontImage` / `backImage` in `content/garments.ts` and it shows on the rack, cards and product pages.
-- Campaign photography: pass `image` to `HeroEditorialBanner` and `atelierImage` to `CategoryShowcase`.
+- Campaign photography: pass `atelierImage` to `CategoryShowcase`; add `backImage` to a catalogue piece and the back-print stage shows the photograph. (`HeroEditorialBanner` has since been retired: it repeated the rack's Men / Women calls to action.)
 

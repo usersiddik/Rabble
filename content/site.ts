@@ -36,20 +36,28 @@ export const ticker = [
 ];
 
 export const nav = {
-  /** desktop header, left */
+  /** the header's direct links; "Collections" sits between them as a panel */
   primary: [
     { href: "/men", label: "Men" },
     { href: "/women", label: "Women" },
-    { href: "/new-arrivals", label: "New arrivals" },
-    { href: "/drop", label: "Drop 02" },
   ],
-  /** mobile menu, after primary (desktop reaches these from the footer) */
-  secondary: [
+  drop: { href: "/drop", label: "Drop 02" },
+  /** the Collections panel (desktop) and the lower half of the mobile menu */
+  collections: [
+    { href: "/new-arrivals", label: "New arrivals", note: "Everything, newest first" },
+    { href: "/new-arrivals#chapter-1", label: "Drop 01 — Signal", note: "Live now" },
+    { href: "/drop", label: "Drop 02 — Feedback", note: "Waitlist open" },
+  ],
+  story: [
     { href: "/lookbook", label: "Lookbook" },
-    { href: "/about", label: "About" },
+    { href: "/about", label: "The manifesto" },
   ],
-  /** micro-header under the nav on the homepage */
-  micro: ["New collection", "Printed tees & boutique wear · Men & women"],
+  help: [
+    { href: "/shipping-returns", label: "Shipping & returns" },
+    { href: "/size-help", label: "Size help" },
+    { href: "/exchanges", label: "Exchanges" },
+    { href: "/faq", label: "FAQ" },
+  ],
 } as const;
 
 export const footerColumns = [

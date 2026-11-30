@@ -78,7 +78,7 @@ export default function CategoryShowcase({ atelierImage }: { atelierImage?: stri
           <Reveal>
             <Link
               href="/men"
-              className="group relative block overflow-hidden rounded-[var(--radius-md)] bg-carbon text-alabaster"
+              className="group relative block overflow-hidden rounded-[var(--radius-xs)] bg-carbon text-alabaster"
               onMouseEnter={() => setLabHover(true)}
               onMouseLeave={() => setLabHover(false)}
               onFocus={() => setLabHover(true)}
@@ -140,7 +140,7 @@ export default function CategoryShowcase({ atelierImage }: { atelierImage?: stri
           <Reveal delay={100}>
             <Link
               href="/women"
-              className="group relative block overflow-hidden rounded-[var(--radius-md)] bg-sand text-carbon"
+              className="group relative block overflow-hidden rounded-[var(--radius-xs)] bg-sand text-carbon"
               onPointerMove={onMove}
               onPointerLeave={onLeave}
             >

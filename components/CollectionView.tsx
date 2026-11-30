@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import FlipCard from "./FlipCard";
 import JoinDrop from "./JoinDrop";
 import { NoiseDivider } from "./Noise";
@@ -46,13 +47,6 @@ export default function CollectionView({ title, tagline, blurb, garments }: Coll
     return [...set];
   }, [garments]);
 
-  // a category link (/men?category=tees) sets the filter once the page is live
-  useEffect(() => {
-    const wanted = new URLSearchParams(window.location.search).get("category");
-    const match = availableCategories.find((c) => categorySlug(c) === wanted);
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (match) setCategory(match);
-  }, [availableCategories]);
 
   const visible = useMemo(() => {
     let list = category === "All" ? garments : garments.filter((g) => g.category === category);
@@ -75,17 +69,37 @@ export default function CollectionView({ title, tagline, blurb, garments }: Coll
   const liveDrop1 = garments.some((g) => g.drop === 1);
   const liveDrop2 = garments.some((g) => g.drop === 2);
 
+  const liveCount = garments.filter((g) => g.status === "live").length;
+
   return (
     <div className="mx-auto max-w-7xl px-4 pb-20 sm:px-6">
-      <div className="max-w-2xl pt-10 md:pt-14">
-        <p className="serif-note text-xl text-terracotta">{tagline}</p>
-        <h1 className="display mt-2 text-5xl md:text-7xl">
-          <span className="mask-line">
-            <span className="mask-up">{title}</span>
-          </span>
-        </h1>
-        <p className="prose-editorial mt-4 max-w-lg">{blurb}</p>
-      </div>
+      {/* a category link (/men?category=tees) picks the filter — on arrival and on every later link */}
+      <Suspense fallback={null}>
+        <CategoryFromUrl available={availableCategories} onMatch={setCategory} />
+      </Suspense>
+
+      <header className="grid gap-6 pt-10 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] md:items-end md:gap-12 md:pt-16">
+        <div>
+          <p className="serif-note text-xl text-terracotta">{tagline}</p>
+          <h1 className="display mt-2 text-[3.25rem] sm:text-7xl lg:text-[7.5rem]">
+            <span className="mask-line">
+              <span className="mask-up">{title}</span>
+            </span>
+          </h1>
+        </div>
+        <div className="md:pb-3">
+          <p className="prose-editorial !text-base">{blurb}</p>
+          <p className="label mt-4 text-steel-deep">
+            <span className="tabular text-carbon">{liveCount}</span> on the rail
+            {garments.length > liveCount && (
+              <>
+                <span aria-hidden className="mx-2 text-carbon/25">/</span>
+                <span className="tabular text-cobalt">{garments.length - liveCount}</span> on the way
+              </>
+            )}
+          </p>
+        </div>
+      </header>
 
       <div ref={sentinel} className="h-px" />
 
@@ -204,4 +218,15 @@ export default function CollectionView({ title, tagline, blurb, garments }: Coll
       </p>
     </div>
   );
+}
+
+/** Reads `?category=` (the only part of the page that needs the URL, so it alone waits for it). */
+function CategoryFromUrl({ available, onMatch }: { available: Category[]; onMatch: (c: Category | "All") => void }) {
+  const wanted = useSearchParams().get("category");
+  useEffect(() => {
+    if (!wanted) return;
+    const match = available.find((c) => categorySlug(c) === wanted);
+    if (match) onMatch(match);
+  }, [wanted, available, onMatch]);
+  return null;
 }

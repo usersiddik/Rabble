@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import IntentLink from "@/components/IntentLink";
 import { useState } from "react";
 import GarmentCutout from "@/components/GarmentCutout";
 import { useCart } from "@/lib/cart";
@@ -17,17 +16,19 @@ export default function BagPage() {
   if (lines.length === 0) {
     return (
       <div className="mx-auto flex max-w-7xl flex-col items-center px-4 py-28 text-center sm:px-6">
-        <h1 className="display text-5xl md:text-6xl">Suspiciously quiet.</h1>
+        <h1 className="display text-[2.5rem] sm:text-6xl">
+          Suspiciously <span className="serif-note lowercase text-terracotta">quiet.</span>
+        </h1>
         <p className="prose-editorial mt-4 max-w-sm">
           Your bag is empty, which is very unlike you. Drop 01 is live and the one-run prints don&rsquo;t wait around.
         </p>
-        <div className="mt-8 flex gap-3">
-          <Link href="/new-arrivals" className="btn btn-carbon">
-            Shop Drop 01
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <Link href="/men" className="btn btn-carbon">
+            Shop men
           </Link>
-          <IntentLink href="/" className="btn btn-ghost">
-            Back home
-          </IntentLink>
+          <Link href="/women" className="btn btn-ghost">
+            Shop women
+          </Link>
         </div>
       </div>
     );
@@ -35,7 +36,7 @@ export default function BagPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 pb-20 pt-10 sm:px-6 md:pt-14">
-      <h1 className="display text-5xl md:text-6xl">Your bag</h1>
+      <h1 className="display text-[2.75rem] sm:text-6xl">Your bag</h1>
       <p className="tabular mt-2 text-sm text-steel-deep">{count === 1 ? "1 item" : `${count} items`}</p>
 
       <div className="mt-10 grid gap-12 md:grid-cols-[1.4fr_1fr] md:gap-16">
@@ -77,7 +78,7 @@ export default function BagPage() {
         </ul>
 
         <aside className="md:sticky md:top-24 md:self-start">
-          <div className="rounded-md bg-alabaster-2 p-6">
+          <div className="rounded-[var(--radius-xs)] bg-alabaster-2 p-6">
             <h2 className="display text-xl">Summary</h2>
             <dl className="tabular mt-5 space-y-3 text-sm">
               <div className="flex justify-between">

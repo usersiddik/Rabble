@@ -1,7 +1,7 @@
 import { NoiseBars } from "./Noise";
 import type { Garment, Placement } from "@/content/garments";
 
-const POSITION_LABEL: Record<Placement["position"], string> = {
+export const POSITION_LABEL: Record<Placement["position"], string> = {
   "chest-left": "Left chest",
   "chest-center": "Centre chest",
   "upper-back": "Upper back",
@@ -9,7 +9,7 @@ const POSITION_LABEL: Record<Placement["position"], string> = {
   nape: "Nape",
 };
 
-function describeMark(p: Placement): string {
+export function describeMark(p: Placement): string {
   switch (p.mark.type) {
     case "wordmark":
       return `“${p.mark.text}” wordmark`;

@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import {
   AnimatePresence,
@@ -10,16 +9,15 @@ import {
   useAnimate,
   useMotionValue,
   useReducedMotion,
-  useScroll,
-  useTransform,
   type Transition,
 } from "framer-motion";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import GarmentRender from "./GarmentRender";
 import { photoFor, renderProps } from "./GarmentCutout";
-import { NoiseBars } from "./Noise";
+import SpecSheet from "./SpecSheet";
 import { RACKS, type RackFilter, type RackLineup, type RackPiece } from "@/lib/rack";
-import { formatINR, getGarment } from "@/content/garments";
+import { formatINR } from "@/content/garments";
+import { currentDrop } from "@/content/drops";
 import { site } from "@/content/site";
 import { useCart } from "@/lib/cart";
 
@@ -185,9 +183,11 @@ function Slot({ piece, index, active, flipped, sizes, reduced, swayDir, swayTick
             : { scale: 1, opacity: 1, x: 0 }
         }
         transition={reduced ? { duration: 0 } : { duration: 0.55, ease: EASE_IN_OUT, delay: inspect || active ? 0 : 0.12 }}
-        className="pointer-events-none flex h-full w-full shrink-0 justify-center"
+        className="pointer-events-none relative flex h-full w-full shrink-0 justify-center"
         style={{ transformOrigin: "50% 3.2%" }}
       >
+      {/* the stage disc: a pale spotlight comes up behind whichever piece is at the front */}
+      <span aria-hidden className={`disc disc--soft ${active ? "is-on" : ""}`} style={{ width: "92%", top: "47%" }} />
       {/* sway pivot — origin at the hanger hook */}
       <div
         ref={swayScope}
@@ -229,8 +229,6 @@ function Slot({ piece, index, active, flipped, sizes, reduced, swayDir, swayTick
 }
 
 /* ———————————————————————————— the rack ———————————————————————————— */
-
-const pad2 = (n: number) => String(n).padStart(2, "0");
 
 function Rail({ lineup, entrance }: { lineup: RackLineup; entrance: "siblings" | "all" }) {
   const pieces = lineup.pieces;
@@ -425,7 +423,8 @@ function Rail({ lineup, entrance }: { lineup: RackLineup; entrance: "siblings" |
                   offset={Math.sign(i - active)}
                   centreShift={centreShift}
                   enterDelay={
-                    reduced ? null : entrance === "all" ? i * 55 : i === lineup.start ? null : 120 + Math.abs(i - lineup.start) * 70
+                    // not keyed off `reduced`: the server can't know it, and CSS already drops .rack-enter under reduced motion
+                    entrance === "all" ? i * 55 : i === lineup.start ? null : 120 + Math.abs(i - lineup.start) * 70
                   }
                   onActivate={activate}
                   onFlip={flip}
@@ -435,166 +434,194 @@ function Rail({ lineup, entrance }: { lineup: RackLineup; entrance: "siblings" |
           </div>
         </div>
 
-        {/* ——— active garment: title, spec, Front | Back, CTAs ——— */}
-        <div className="mx-auto flex max-w-7xl flex-col items-center px-4 text-center sm:px-6">
-          <div className="relative h-[5.75rem] w-full max-w-xl" aria-live="polite">
+        {/* ——— the stage sheet: name & price | Front/Back & actions | the swing-tag ——— */}
+        <div className="mx-auto grid max-w-7xl items-start gap-y-4 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_23rem_minmax(0,1fr)] lg:gap-x-10">
+          {/* left: what it is, what it costs */}
+          <div className="relative h-[6.75rem] text-center lg:h-[9.5rem] lg:text-left" aria-live="polite">
             <AnimatePresence mode="wait" initial={false}>
               <m.div
                 key={g.slug}
-                initial={reduced ? false : { opacity: 0, y: 8 }}
+                initial={reduced ? false : { opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={reduced ? undefined : { opacity: 0, y: -6 }}
-                transition={{ duration: 0.3, ease: EASE_OUT }}
+                transition={{ duration: 0.32, ease: EASE_OUT }}
                 className="absolute inset-0"
               >
                 <p className="label text-steel-deep">
-                  <span className="tabular">
-                    {pad2(active + 1)} / {pad2(pieces.length)}
-                  </span>
-                  <span aria-hidden className="mx-2 text-carbon/25">
-                    —
-                  </span>
                   {audience} <span aria-hidden className="mx-1 text-carbon/25">/</span> {g.category}
                 </p>
-                <h2 className="display mt-1.5 text-xl sm:text-2xl md:text-3xl">{g.name}</h2>
-                <p className="tabular mt-1.5 text-sm text-steel-deep">
-                  {piece.spec} ·{" "}
-                  {g.compareAt && <span className="mr-1 line-through">{formatINR(g.compareAt)}</span>}
-                  <span className="font-semibold text-carbon">{formatINR(g.price)}</span>
+                <h2 className="display mt-1.5 text-[1.375rem] sm:text-2xl lg:text-[1.875rem]">{g.name}</h2>
+                <p className="mt-2 flex items-baseline justify-center gap-2.5 lg:mt-3 lg:justify-start">
+                  <span className="price-light text-2xl text-carbon lg:text-[2.6rem]">{formatINR(g.price)}</span>
+                  {g.compareAt && <span className="tabular text-sm text-steel-deep line-through">{formatINR(g.compareAt)}</span>}
                 </p>
+                {/* phones and tablets get the one-line spec; desktop has the full sheet on the right */}
+                <p className="mt-1.5 truncate text-xs text-steel-deep lg:hidden">{piece.spec}</p>
               </m.div>
             </AnimatePresence>
           </div>
 
-          {/* segmented Front | Back pill */}
-          <div
-            role="radiogroup"
-            aria-label="Print side"
-            onKeyDown={onPillKey}
-            className="relative mt-2 inline-flex rounded-full border border-carbon/15 bg-white/60 p-1 backdrop-blur-sm"
-          >
-            {pill && (
-              <m.span
-                aria-hidden
-                initial={false}
-                animate={{ x: pill.x, width: pill.w }}
-                transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 400, damping: 32 }}
-                className="absolute inset-y-1 left-0 rounded-full bg-carbon"
-              />
-            )}
-            {(["Front", "Back"] as const).map((side, i) => {
-              const on = (side === "Back") === flipped;
-              return (
+          {/* centre: where you are on the rail, which side, what next */}
+          <div className="flex flex-col items-center">
+            <div role="group" aria-label="Pieces on the rail" className="flex items-center gap-1">
+              {pieces.map((p, i) => (
                 <button
-                  key={side}
-                  ref={(el) => {
-                    pillRefs.current[i] = el;
-                  }}
+                  key={p.garment.slug}
                   type="button"
-                  role="radio"
-                  aria-checked={on}
-                  tabIndex={on ? 0 : -1}
-                  onClick={() => setFlipped(side === "Back")}
-                  className={`label relative z-10 rounded-full px-5 py-2 transition-colors ${
-                    on ? `text-alabaster ${pill ? "" : "bg-carbon"}` : "text-carbon-2 hover:text-carbon"
-                  }`}
+                  className="seg"
+                  aria-current={i === active ? "true" : undefined}
+                  aria-label={`${i + 1} of ${pieces.length}: ${p.garment.name}`}
+                  disabled={inspect}
+                  onClick={() => activate(i)}
                 >
-                  {side}
-                  {side === "Back" && hasBackPrint && (
-                    <span className={`ml-1.5 text-[0.55rem] ${on ? "text-alabaster/75" : "text-steel-deep"}`}>Print</span>
-                  )}
+                  <span />
                 </button>
-              );
-            })}
-          </div>
+              ))}
+            </div>
 
-          {/* browsing ⇄ studio inspect (sizes, add to bag) */}
-          <div className="relative mt-6 min-h-[8.5rem] w-full">
-            <AnimatePresence mode="wait" initial={false}>
-              {inspect ? (
-                <m.div
-                  key="inspect"
-                  initial={reduced ? false : { opacity: 0, y: 18 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={reduced ? undefined : { opacity: 0, y: 12 }}
-                  transition={{ duration: 0.4, ease: EASE_OUT }}
-                  className="flex flex-col items-center"
-                >
-                  <div role="group" aria-label={`Size for ${g.name}`} className="flex flex-wrap justify-center gap-2">
-                    {g.sizes.map((s) => (
-                      <button
-                        key={s}
-                        ref={size === s ? focusOnMount("size") : undefined}
-                        type="button"
-                        aria-pressed={size === s}
-                        onClick={() => setSize(s)}
-                        className="pill label inline-flex size-10 items-center justify-center !px-0"
-                      >
-                        {s}
-                      </button>
-                    ))}
-                  </div>
-                  <div className="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
-                    <button type="button" onClick={addToBag} className="btn btn-carbon min-w-[15rem]" aria-live="polite">
+            {/* segmented Front | Back pill */}
+            <div
+              role="radiogroup"
+              aria-label="Print side"
+              onKeyDown={onPillKey}
+              className="relative mt-3 inline-flex rounded-full border border-carbon/15 bg-white/60 p-1 backdrop-blur-sm"
+            >
+              {pill && (
+                <m.span
+                  aria-hidden
+                  initial={false}
+                  animate={{ x: pill.x, width: pill.w }}
+                  transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 400, damping: 32 }}
+                  className="absolute inset-y-1 left-0 rounded-full bg-carbon"
+                />
+              )}
+              {(["Front", "Back"] as const).map((side, i) => {
+                const on = (side === "Back") === flipped;
+                return (
+                  <button
+                    key={side}
+                    ref={(el) => {
+                      pillRefs.current[i] = el;
+                    }}
+                    type="button"
+                    role="radio"
+                    aria-checked={on}
+                    tabIndex={on ? 0 : -1}
+                    onClick={() => setFlipped(side === "Back")}
+                    className={`label relative z-10 rounded-full px-5 py-2 transition-colors ${
+                      on ? `text-alabaster ${pill ? "" : "bg-carbon"}` : "text-carbon-2 hover:text-carbon"
+                    }`}
+                  >
+                    {side}
+                    {side === "Back" && hasBackPrint && (
+                      <span className={`ml-1.5 text-[0.55rem] ${on ? "text-alabaster/75" : "text-steel-deep"}`}>Print</span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* browsing ⇄ studio inspect (sizes, add to bag) */}
+            <div className="relative mt-5 min-h-[9rem] w-full">
+              <AnimatePresence mode="wait" initial={false}>
+                {inspect ? (
+                  <m.div
+                    key="inspect"
+                    initial={reduced ? false : { opacity: 0, y: 18 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={reduced ? undefined : { opacity: 0, y: 12 }}
+                    transition={{ duration: 0.4, ease: EASE_OUT }}
+                    className="flex flex-col items-center"
+                  >
+                    <div role="group" aria-label={`Size for ${g.name}`} className="flex flex-wrap justify-center gap-1.5">
+                      {g.sizes.map((s) => (
+                        <button
+                          key={s}
+                          ref={size === s ? focusOnMount("size") : undefined}
+                          type="button"
+                          aria-pressed={size === s}
+                          onClick={() => setSize(s)}
+                          className="pill label inline-flex size-11 items-center justify-center !px-0"
+                        >
+                          {s}
+                        </button>
+                      ))}
+                    </div>
+                    <button type="button" onClick={addToBag} className="btn btn-carbon mt-3 w-full max-w-[18rem] !py-3.5" aria-live="polite">
                       {added ? `Added — size ${size} ✓` : `Add to bag — ${formatINR(g.price)}`}
                     </button>
-                    <Link href={`/product/${g.slug}`} className="label underline decoration-carbon/30 underline-offset-4 hover:text-terracotta">
-                      Full details<span className="sr-only">: {g.name}</span>
-                    </Link>
-                    <button type="button" onClick={closeInspect} className="label hover:text-terracotta">
-                      ← Back to rack
-                    </button>
-                  </div>
-                  <p className="micro mt-4 text-steel-deep">
-                    {site.payments.join(" · ")} <span aria-hidden className="mx-1.5 text-carbon/25">|</span> Free shipping over{" "}
-                    {formatINR(site.freeShippingOver)} <span aria-hidden className="mx-1.5 text-carbon/25">|</span>{" "}
-                    {site.returnsWindowDays}-day exchanges
-                  </p>
-                </m.div>
-              ) : (
-                <m.div
-                  key="browse"
-                  initial={reduced ? false : { opacity: 0, y: -10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={reduced ? undefined : { opacity: 0, y: -8 }}
-                  transition={{ duration: 0.35, ease: EASE_OUT }}
-                  className="flex flex-col items-center"
-                >
-                  <div className="flex items-center justify-center gap-3">
-                    <button
-                      type="button"
-                      aria-label="Previous piece"
-                      onClick={() => activate((active + pieces.length - 1) % pieces.length)}
-                      className="btn btn-ghost size-11 !p-0"
-                    >
-                      ←
-                    </button>
-                    <Link href={collection} className="btn btn-carbon">
-                      {audience === "Unisex" ? "Shop the collection" : `Shop ${audience.toLowerCase()}`}
-                    </Link>
-                    <button
-                      type="button"
-                      aria-label="Next piece"
-                      onClick={() => activate((active + 1) % pieces.length)}
-                      className="btn btn-ghost size-11 !p-0"
-                    >
-                      →
-                    </button>
-                  </div>
-                  <button
-                    ref={focusOnMount("inspect")}
-                    type="button"
-                    onClick={openInspect}
-                    className="label mt-4 underline decoration-carbon/30 underline-offset-4 hover:text-terracotta"
+                    <div className="mt-3 flex items-center gap-5">
+                      <button type="button" onClick={closeInspect} className="label py-2 hover:text-terracotta">
+                        ← Back to rack
+                      </button>
+                      <Link href={`/product/${g.slug}`} className="label link-line">
+                        Full details<span className="sr-only">: {g.name}</span>
+                      </Link>
+                    </div>
+                  </m.div>
+                ) : (
+                  <m.div
+                    key="browse"
+                    initial={reduced ? false : { opacity: 0, y: -10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={reduced ? undefined : { opacity: 0, y: -8 }}
+                    transition={{ duration: 0.35, ease: EASE_OUT }}
+                    className="flex flex-col items-center"
                   >
-                    Take a closer look<span className="sr-only">: {g.name}</span>
-                  </button>
-                  <p className="serif-note mt-5 text-sm text-steel-deep">Tap or hover a hanger · tap again to flip it · drag to browse</p>
-                </m.div>
-              )}
+                    <div className="flex items-center justify-center gap-3">
+                      <button
+                        type="button"
+                        aria-label="Previous piece"
+                        onClick={() => activate((active + pieces.length - 1) % pieces.length)}
+                        className="btn btn-ghost size-11 !p-0"
+                      >
+                        ←
+                      </button>
+                      <button ref={focusOnMount("inspect")} type="button" onClick={openInspect} className="btn btn-carbon whitespace-nowrap !px-6">
+                        Take a closer look<span className="sr-only">: {g.name}</span>
+                      </button>
+                      <button
+                        type="button"
+                        aria-label="Next piece"
+                        onClick={() => activate((active + 1) % pieces.length)}
+                        className="btn btn-ghost size-11 !p-0"
+                      >
+                        →
+                      </button>
+                    </div>
+                    <Link href={collection} className="label link-line mt-4">
+                      {audience === "Unisex" ? "Shop the collection" : `Shop all ${audience.toLowerCase()}'s`}
+                    </Link>
+                    <p className="serif-note mt-4 text-sm text-steel-deep">
+                      <span className="[@media(hover:none)]:hidden">Hover a hanger · click to flip it · drag to browse</span>
+                      <span className="hidden [@media(hover:none)]:inline">Tap a hanger · tap again to flip · swipe to browse</span>
+                    </p>
+                  </m.div>
+                )}
+              </AnimatePresence>
+            </div>
+          </div>
+
+          {/* right: the swing-tag (desktop) */}
+          <div className="relative hidden h-[9.5rem] lg:block">
+            <AnimatePresence mode="wait" initial={false}>
+              <m.div
+                key={g.slug}
+                initial={reduced ? false : { opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={reduced ? undefined : { opacity: 0, y: -6 }}
+                transition={{ duration: 0.32, ease: EASE_OUT, delay: reduced ? 0 : 0.04 }}
+                className="absolute inset-0 flex justify-end"
+              >
+                <SpecSheet garment={g} className="w-full max-w-[22rem] gap-y-4" />
+              </m.div>
             </AnimatePresence>
           </div>
         </div>
+        <p className="micro mx-auto mt-2 max-w-7xl px-4 text-center text-steel-deep sm:px-6">
+          {site.payments.join(" · ")} <span aria-hidden className="mx-1.5 text-carbon/25">|</span> Free shipping over {formatINR(site.freeShippingOver)}{" "}
+          <span aria-hidden className="mx-1.5 text-carbon/25">|</span> {site.returnsWindowDays}-day exchanges
+        </p>
     </>
   );
 }
@@ -614,13 +641,20 @@ const FILTERS: [RackFilter, string][] = [
 export default function GarmentRack() {
   const [filter, setFilter] = useState<RackFilter>("all");
   const [changed, setChanged] = useState(false);
+  const drop = currentDrop();
 
   return (
     <LazyMotion features={loadMotionFeatures}>
       <div className="rack">
-        <div className="mx-auto mb-3 flex max-w-7xl items-center gap-4 px-4 sm:px-6">
-          <span aria-hidden className="h-px flex-1 bg-carbon/10" />
-          <div role="group" aria-label="Show on the rack" className="flex gap-2">
+        <div className="mx-auto mb-2 grid max-w-7xl items-center gap-2 px-4 sm:px-6 lg:mb-3 lg:grid-cols-[1fr_auto_1fr]">
+          <p className="label flex items-center justify-center gap-2 text-steel-deep lg:justify-start">
+            <span aria-hidden className="size-1.5 rounded-full bg-terracotta" />
+            <span className="text-carbon">
+              {drop.code} — {drop.name}
+            </span>
+            <span aria-hidden className="text-carbon/25">/</span> On the rail now
+          </p>
+          <div role="group" aria-label="Show on the rack" className="flex justify-center gap-2">
             {FILTERS.map(([value, label]) => (
               <button
                 key={value}
@@ -637,71 +671,11 @@ export default function GarmentRack() {
               </button>
             ))}
           </div>
-          <span aria-hidden className="h-px flex-1 bg-carbon/10" />
+          <p className="serif-note hidden text-right text-base text-steel-deep lg:block">
+            {drop.pieces} pieces, one run each. No restocks.
+          </p>
         </div>
         <Rail key={filter} lineup={RACKS[filter]} entrance={changed ? "all" : "siblings"} />
-      </div>
-    </LazyMotion>
-  );
-}
-
-/* ———————————————————————————— editorial banner ———————————————————————————— */
-
-const BANNER_PIECES = ["second-shift-trucker", "static-hoodie", "loud-minority-crew"];
-
-/**
- * Full-bleed banner under the rack, with scroll parallax. Photo-free until the
- * campaign is shot: the backs of three pieces on carbon, over the noise motif.
- * Pass `image` and the photograph replaces the collage.
- */
-export function HeroEditorialBanner({ image, alt = "" }: { image?: string; alt?: string }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const reduced = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const y = useTransform(scrollYProgress, [0, 1], reduced ? ["0%", "0%"] : ["-12%", "12%"]);
-
-  return (
-    <LazyMotion features={loadMotionFeatures}>
-      <div ref={ref} className="studio-dark grain relative min-h-[28vh] overflow-hidden !rounded-none md:min-h-[34vh]">
-        <m.div style={{ y }} className="absolute -inset-y-[14%] inset-x-0">
-          {image ? (
-            <Image src={image} alt={alt} fill sizes="100vw" className="object-cover" />
-          ) : (
-            <div aria-hidden className="absolute inset-0">
-              <NoiseBars seed={21} count={140} aspect={0.1} className="absolute inset-x-0 bottom-[16%] h-1/3 w-full text-alabaster/[0.06]" />
-              <div className="absolute inset-y-[18%] right-[4%] hidden items-center gap-[2%] sm:flex md:right-[8%]">
-                {BANNER_PIECES.map((slug, i) => {
-                  const piece = getGarment(slug)!;
-                  return (
-                    <GarmentRender
-                      key={slug}
-                      {...renderProps(piece, "back")}
-                      hanger={false}
-                      className={`garment-shadow h-full w-auto ${i === 1 ? "-translate-y-[6%]" : ""}`}
-                    />
-                  );
-                })}
-              </div>
-            </div>
-          )}
-        </m.div>
-        <div className="absolute inset-0 bg-gradient-to-r from-carbon/80 via-carbon/40 to-transparent" />
-        <div className="relative z-[2] mx-auto flex min-h-[28vh] max-w-7xl items-end px-4 py-8 sm:px-6 md:min-h-[34vh] md:py-10">
-          <div>
-            <p className="label text-alabaster/70">Studio to street</p>
-            <p className="display mt-2 max-w-xl text-2xl text-alabaster md:text-4xl">
-              Heavyweight prints. <span className="serif-note lowercase text-sand">Boutique cuts.</span> No restocks.
-            </p>
-            <div className="mt-5 flex flex-wrap gap-3">
-              <Link href="/men" className="btn btn-alabaster">
-                Shop men
-              </Link>
-              <Link href="/women" className="btn btn-ghost !border-alabaster/50 !text-alabaster hover:!bg-alabaster hover:!text-carbon">
-                Shop women
-              </Link>
-            </div>
-          </div>
-        </div>
       </div>
     </LazyMotion>
   );
