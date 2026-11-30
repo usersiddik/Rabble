@@ -6,9 +6,11 @@ import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import FlipCard from "./FlipCard";
 import JoinDrop from "./JoinDrop";
 import { NoiseDivider } from "./Noise";
+import Photo from "./Photo";
 import Reveal from "./Reveal";
 import { categorySlug, type Category, type Garment } from "@/content/garments";
 import { drops } from "@/content/drops";
+import type { PhotoId } from "@/content/photos";
 
 type SortKey = "newest" | "price-asc" | "price-desc";
 type DropFilter = "all" | 1 | 2;
@@ -24,9 +26,11 @@ interface CollectionViewProps {
   tagline: string;
   blurb: string;
   garments: Garment[];
+  /** an editorial photograph between the title and the rail */
+  cover?: { id: PhotoId; position?: string };
 }
 
-export default function CollectionView({ title, tagline, blurb, garments }: CollectionViewProps) {
+export default function CollectionView({ title, tagline, blurb, garments, cover }: CollectionViewProps) {
   const [category, setCategory] = useState<Category | "All">("All");
   const [drop, setDrop] = useState<DropFilter>("all");
   const [sort, setSort] = useState<SortKey>("newest");
@@ -100,6 +104,12 @@ export default function CollectionView({ title, tagline, blurb, garments }: Coll
           </p>
         </div>
       </header>
+
+      {cover && (
+        <div className="relative -mx-4 mt-8 aspect-[4/3] overflow-hidden sm:mx-0 sm:aspect-[16/9] sm:rounded-[var(--radius-xs)] lg:aspect-[21/8]">
+          <Photo id={cover.id} fill priority sizes="(min-width: 1280px) 1232px, 100vw" position={cover.position} className="page-in" />
+        </div>
+      )}
 
       <div ref={sentinel} className="h-px" />
 

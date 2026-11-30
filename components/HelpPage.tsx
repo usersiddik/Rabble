@@ -73,7 +73,7 @@ export default function HelpPage({ page }: { page: HelpPageContent }) {
           {page.slug === "size-help" && (
             <Reveal as="section" className="border-t hairline py-8">
               <h2 className="display text-xl">The table</h2>
-              <p className="mt-2 text-sm text-steel-deep">Body measurements in centimetres. Garment length is for tees; crews add 2 cm, hoods add 4 cm.</p>
+              <p className="mt-2 text-sm text-steel-deep">Body measurements in centimetres. Garment length is for the classic tee; oversized tees run longer and baby tees cropped.</p>
               <div className="mt-5 max-w-md">
                 <SizeTable />
               </div>

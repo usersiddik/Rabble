@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import GarmentCutout from "@/components/GarmentCutout";
+import Photo from "@/components/Photo";
 import JoinDrop from "@/components/JoinDrop";
 import { NoiseBars, NoiseDivider } from "@/components/Noise";
 import PullQuote from "@/components/PullQuote";
@@ -98,7 +99,12 @@ export default function AboutPage() {
                   </div>
                 </div>
                 <Reveal delay={100} className="grid grid-cols-2 gap-4 self-center">
-                  {pieces.map((g, j) => (
+                  {s.photos?.map((id, j) => (
+                    <div key={id} className={`relative aspect-[4/5] overflow-hidden rounded-[var(--radius-xs)] ${j === 1 ? "mt-10" : ""}`}>
+                      <Photo id={id} fill sizes="(min-width: 768px) 25vw, 50vw" />
+                    </div>
+                  ))}
+                  {!s.photos && pieces.map((g, j) => (
                     <Link
                       key={g!.slug}
                       href={`/product/${g!.slug}`}

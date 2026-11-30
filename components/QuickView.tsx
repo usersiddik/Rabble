@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { useState } from "react";
 import Colorways from "./Colorways";
-import GarmentCutout from "./GarmentCutout";
+import GarmentCutout, { GarmentFrame } from "./GarmentCutout";
 import SpecSheet from "./SpecSheet";
 import { SizeGuideDialog } from "./SizeGuide";
 import { useCart } from "@/lib/cart";
 import { useDialog } from "@/lib/useDialog";
-import { formatINR, hasSide, type Garment, type Side } from "@/content/garments";
+import { formatINR, hasSide, isFramed, type Garment, type Side } from "@/content/garments";
 import { site } from "@/content/site";
 
 interface QuickViewProps {
@@ -33,7 +33,8 @@ export default function QuickView({ garment: initial, initialSide = "front", onC
   const panelRef = useDialog<HTMLDivElement>(!guideOpen, onClose, { initialFocus: "[data-autofocus]" });
 
   const live = garment.status === "live";
-  const twoSided = hasSide(garment, "back");
+  const framed = isFramed(garment);
+  const twoSided = !framed && hasSide(garment, "back");
   const titleId = `qv-${garment.slug}`;
 
   const pick = (g: Garment) => {
@@ -66,11 +67,19 @@ export default function QuickView({ garment: initial, initialSide = "front", onC
         <span aria-hidden className="absolute left-1/2 top-2 z-10 h-1 w-10 -translate-x-1/2 rounded-full bg-carbon/20 md:hidden" />
 
         {/* ——— stage ——— */}
-        <div className="relative h-[38svh] min-h-[15rem] bg-alabaster-2 md:h-auto">
-          <div aria-hidden className="disc w-[68%] max-w-[22rem] md:w-[76%]" />
-          <div key={`${garment.slug}-${side}`} className="stage-in absolute inset-0 flex items-center justify-center p-[9%]">
-            <GarmentCutout garment={garment} side={side} hanger={false} className="h-full w-auto max-w-full" alt={`${garment.name} in ${garment.color}, ${side}`} />
-          </div>
+        <div className={`relative overflow-hidden bg-alabaster-2 ${framed ? "h-[46svh] min-h-[18rem]" : "h-[38svh] min-h-[15rem]"} md:h-auto`}>
+          {framed ? (
+            <div key={garment.slug} className="stage-in absolute inset-0">
+              <GarmentFrame garment={garment} sizes="(min-width: 768px) 460px, 100vw" />
+            </div>
+          ) : (
+            <>
+              <div aria-hidden className="disc w-[68%] max-w-[22rem] md:w-[76%]" />
+              <div key={`${garment.slug}-${side}`} className="stage-in absolute inset-0 flex items-center justify-center p-[9%]">
+                <GarmentCutout garment={garment} side={side} hanger={false} sizes="(min-width: 768px) 460px, 70vw" className="max-h-full w-auto max-w-full" alt={`${garment.name} in ${garment.color}, ${side}`} />
+              </div>
+            </>
+          )}
           {twoSided && (
             <div role="group" aria-label="Side" className="absolute bottom-4 left-1/2 flex -translate-x-1/2 rounded-full border border-carbon/10 bg-alabaster/80 p-1 backdrop-blur-sm">
               {(["front", "back"] as const).map((s) => (

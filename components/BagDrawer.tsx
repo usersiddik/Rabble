@@ -5,7 +5,7 @@ import { useCart } from "@/lib/cart";
 import { useDialog } from "@/lib/useDialog";
 import { formatINR } from "@/content/garments";
 import { site } from "@/content/site";
-import GarmentCutout from "./GarmentCutout";
+import { GarmentThumb } from "./GarmentCutout";
 
 export default function BagDrawer() {
   const { lines, count, subtotal, drawerOpen, closeDrawer, remove, setQty, lastAdded } = useCart();
@@ -82,8 +82,8 @@ export default function BagDrawer() {
             <ul className="flex-1 divide-y hairline overflow-y-auto px-5 sm:px-6">
               {lines.map((line) => (
                 <li key={`${line.slug}-${line.size}`} className="flex gap-4 py-5">
-                  <Link href={`/product/${line.slug}`} onClick={closeDrawer} className="studio relative h-28 w-[5.5rem] shrink-0 p-1.5">
-                    <GarmentCutout garment={line.product} side="front" hanger={false} alt="" className="h-full w-full" />
+                  <Link href={`/product/${line.slug}`} onClick={closeDrawer} className="studio relative h-28 w-[5.5rem] shrink-0 overflow-hidden">
+                    <GarmentThumb garment={line.product} sizes="88px" />
                   </Link>
                   <div className="flex min-w-0 flex-1 flex-col">
                     <div className="flex items-start justify-between gap-3">

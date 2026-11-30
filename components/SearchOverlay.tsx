@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import GarmentCutout from "./GarmentCutout";
+import { GarmentThumb } from "./GarmentCutout";
 import { formatINR, garments } from "@/content/garments";
 
 interface SearchOverlayProps {
@@ -10,7 +10,7 @@ interface SearchOverlayProps {
   onClose: () => void;
 }
 
-const QUICK = ["Tees", "Hoodies", "Crew", "Jackets", "Drop 02"];
+const QUICK = ["Oversized", "Baby tee", "Dress", "Drop 02"];
 
 /** "hoodies" finds "hoodie", "tees" finds "tee" */
 const stem = (word: string) => (word.length > 3 && word.endsWith("s") ? word.slice(0, -1) : word);
@@ -98,7 +98,7 @@ export default function SearchOverlay({ open, onClose }: SearchOverlayProps) {
             type="search"
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Search tees, hoodies, jackets…"
+            placeholder="Search tees, dresses, prints…"
             aria-label="Search the store"
             aria-controls="search-results"
             className="h-14 flex-1 bg-transparent text-base !outline-none placeholder:text-steel-deep [&::-webkit-search-cancel-button]:appearance-none"
@@ -122,15 +122,15 @@ export default function SearchOverlay({ open, onClose }: SearchOverlayProps) {
             </div>
           ) : results.length === 0 ? (
             <p className="serif-note px-5 py-8 text-center text-lg text-steel-deep">
-              Nothing by that name — yet. Try &ldquo;tee&rdquo; or &ldquo;hoodie&rdquo;.
+              Nothing by that name — yet. Try &ldquo;tee&rdquo; or &ldquo;dress&rdquo;.
             </p>
           ) : (
             <ul className="max-h-[60vh] overflow-y-auto py-2">
               {results.map((g) => (
                 <li key={g.slug}>
                   <Link href={`/product/${g.slug}`} onClick={onClose} className="flex items-center gap-4 px-5 py-2.5 hover:bg-alabaster-2">
-                    <span className="studio relative size-12 shrink-0 p-1">
-                      <GarmentCutout garment={g} hanger={false} alt="" sizes="48px" className="h-full w-full" />
+                    <span className="studio relative size-12 shrink-0 overflow-hidden">
+                      <GarmentThumb garment={g} sizes="48px" />
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-sm font-semibold">{g.name}</span>

@@ -4,9 +4,10 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useState } from "react";
 import Colorways from "./Colorways";
-import GarmentCutout from "./GarmentCutout";
+import GarmentCutout, { GarmentFrame } from "./GarmentCutout";
+import Photo from "./Photo";
 import { PlusIcon } from "./SpecSheet";
-import { badgeLabel, formatINR, hasSide, type Garment } from "@/content/garments";
+import { badgeLabel, formatINR, hasSide, isFramed, type Garment } from "@/content/garments";
 
 // the quick view only ships once somebody asks for it
 const QuickView = dynamic(() => import("./QuickView"), { ssr: false });
@@ -19,36 +20,52 @@ interface FlipCardProps {
 }
 
 /**
- * Collection card. Tees with a back print turn to it on hover (pointer devices) —
- * the two-view showcase is for T-shirts; everything else shows its front. The
- * pale disc comes up behind the piece being looked at. The round "+" is always
- * there (touch included) and opens the quick view: both sides, sizes, the bag.
+ * Collection card, in one of two modes:
+ * - a cutout on the studio backdrop: tees with a back turn to it on hover (pointer
+ *   devices) and the pale disc comes up behind the piece being looked at;
+ * - a full-frame photograph (dresses on models): fills the card, and crossfades to
+ *   the piece's next photo on hover when it has one.
+ * The round "+" is always there (touch included) and opens the quick view.
  */
 export default function FlipCard({ garment, priority = false, showDrop = false }: FlipCardProps) {
   const [quick, setQuick] = useState(false);
-  const canFlip = garment.category === "Tees" && hasSide(garment, "back");
+  const framed = isFramed(garment);
+  const canFlip = !framed && hasSide(garment, "back");
+  const second = framed ? garment.gallery?.[0] : undefined;
   const waitlist = garment.status === "waitlist";
   const badge = badgeLabel(garment);
 
   return (
     <article className="group relative">
       <div className={`studio relative aspect-[4/5] overflow-hidden ${canFlip ? "flip" : ""}`}>
-        <div aria-hidden className="disc disc--soft w-[78%]" />
-        <Link href={`/product/${garment.slug}`} className="absolute inset-0 z-[2] block p-[9%] outline-offset-[-4px]">
+        {!framed && <div aria-hidden className="disc disc--soft w-[78%]" />}
+        {framed && (
+          <Link href={`/product/${garment.slug}`} tabIndex={-1} aria-hidden className="absolute inset-0 z-[1] block overflow-hidden">
+            <GarmentFrame garment={garment} priority={priority} alt="" className="transition-[transform,opacity] duration-700 ease-[var(--ease-out)] group-hover:scale-[1.03]" />
+            {second && (
+              <span className="absolute inset-0 opacity-0 transition-opacity duration-500 [@media(hover:hover)]:group-hover:opacity-100">
+                <Photo id={second} fill alt="" sizes="(min-width: 1024px) 25vw, 50vw" />
+              </span>
+            )}
+          </Link>
+        )}
+        <Link href={`/product/${garment.slug}`} className={`absolute inset-0 z-[2] block outline-offset-[-4px] ${framed ? "" : "p-[9%]"}`}>
           <span className="sr-only">
             {garment.name}, {garment.color}, {formatINR(garment.price)}
             {waitlist ? " — Drop 02 waitlist" : ""}
           </span>
-          <div className="flip-inner h-full w-full">
-            <div className="flip-face flex h-full w-full items-center justify-center">
-              <GarmentCutout garment={garment} side="front" priority={priority} alt="" className="h-full w-auto max-w-full" />
-            </div>
-            {canFlip && (
-              <div className="flip-face flip-face--back flex h-full w-full items-center justify-center">
-                <GarmentCutout garment={garment} side="back" alt="" className="h-full w-auto max-w-full" />
+          {!framed && (
+            <div className="flip-inner h-full w-full">
+              <div className="flip-face flex h-full w-full items-center justify-center">
+                <GarmentCutout garment={garment} side="front" priority={priority} alt="" className="h-full w-auto max-w-full" />
               </div>
-            )}
-          </div>
+              {canFlip && (
+                <div className="flip-face flip-face--back flex h-full w-full items-center justify-center">
+                  <GarmentCutout garment={garment} side="back" alt="" className="h-full w-auto max-w-full" />
+                </div>
+              )}
+            </div>
+          )}
         </Link>
 
         {badge && (
@@ -63,7 +80,7 @@ export default function FlipCard({ garment, priority = false, showDrop = false }
 
         {canFlip && (
           <span aria-hidden className="micro pointer-events-none absolute bottom-3.5 left-3.5 z-[3] hidden text-steel-deep opacity-0 transition-opacity duration-300 [@media(hover:hover)]:block group-hover:opacity-100">
-            Back print
+            The back
           </span>
         )}
 

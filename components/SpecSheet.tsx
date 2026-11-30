@@ -7,7 +7,7 @@ interface SpecSheetProps {
   className?: string;
 }
 
-/** The swing-tag: four facts, label over value. Every word comes from the catalogue. */
+/** The swing-tag: a few facts, label over value. Every word comes from the catalogue. */
 export default function SpecSheet({ garment, columns = 2, className = "" }: SpecSheetProps) {
   const cols = columns === 1 ? "grid-cols-1" : columns === 4 ? "grid-cols-2 md:grid-cols-4" : "grid-cols-2";
   return (
@@ -16,12 +16,8 @@ export default function SpecSheet({ garment, columns = 2, className = "" }: Spec
         <div key={label}>
           <dt>{label}</dt>
           <dd>
-            {label === "Print" && (
-              <span
-                aria-hidden
-                className="mr-1.5 inline-block size-2.5 rounded-full border border-carbon/20 align-[-1px]"
-                style={{ background: garment.print.inkHex }}
-              />
+            {label === "Colour" && (
+              <span aria-hidden className="mr-1.5 inline-block size-2.5 rounded-full border border-carbon/20 align-[-1px]" style={{ background: garment.art.colors.body }} />
             )}
             {value}
             {note && <small>{note}</small>}

@@ -101,6 +101,7 @@ function MobileMenu({ open, onClose, onSearch }: { open: boolean; onClose: () =>
     { href: "/women", label: "Women", meta: `${count("women")} pieces` },
     { href: "/new-arrivals", label: "New arrivals", meta: "Newest first" },
     { href: nav.drop.href, label: nav.drop.label, meta: next ? `Lands ${landsOn(next.date)}` : "" },
+    { href: nav.custom.href, label: "Custom tees", meta: "Your art" },
   ];
 
   return (
@@ -279,7 +280,7 @@ export default function Header() {
         <div ref={panelWrap} onPointerLeave={hoverClose} onPointerEnter={() => clearTimeout(hoverTimer.current)}>
           <div className="mx-auto grid h-16 max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-4 px-4 sm:px-6">
             {/* left: navigation */}
-            <nav aria-label="Primary" className="hidden items-center gap-7 lg:flex">
+            <nav aria-label="Primary" className="hidden items-center gap-6 lg:flex xl:gap-7">
               {nav.primary.map((item) => (
                 <Link key={item.href} href={item.href} className={linkCls(isOn(item.href))} aria-current={pathname === item.href ? "page" : undefined}>
                   {item.label}
@@ -305,6 +306,10 @@ export default function Header() {
                   <span className="relative size-1.5 rounded-full bg-cobalt" />
                 </span>
                 {nav.drop.label}
+              </Link>
+              {/* also in the Collections panel; its own link once there is room */}
+              <Link href={nav.custom.href} className={`${linkCls(isOn(nav.custom.href))} hidden xl:inline`} aria-current={pathname === nav.custom.href ? "page" : undefined}>
+                {nav.custom.label}
               </Link>
             </nav>
             <button type="button" className="label -ml-2 flex items-center gap-2 justify-self-start px-2 py-3 lg:hidden" aria-expanded={menuOpen} aria-controls="mobile-menu" onClick={() => setMenuOpen(true)}>

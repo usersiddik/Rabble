@@ -10,21 +10,20 @@ const range = (values: number[]) => {
 
 /** How it's made and how it ships — four numbered notes. Every number comes from the catalogue or site facts. */
 export default function TrustStrip() {
-  const teeGsm = range(garments.filter((g) => g.category === "Tees").map((g) => g.print.gsm));
-  const runs = range(garments.map((g) => g.runSize));
+  const teeGsm = range(garments.filter((g) => g.print && g.gsm).map((g) => g.gsm!));
 
   const points = [
     {
-      title: `Heavyweight ${teeGsm} GSM cotton`,
-      body: "Combed, pre-shrunk jersey for the tees; brushed fleece and loopback terry for everything warmer.",
+      title: `Cotton tees, ${teeGsm} GSM`,
+      body: "Oversized and classic for men; oversized and baby tees for women. Printed front, back or both.",
     },
     {
-      title: "Screen printed in Bengaluru",
-      body: "Printed in one Bengaluru studio — water-based and discharge inks on the tees, so the print softens with washing instead of cracking.",
+      title: "Printed in Bengaluru",
+      body: "Designed and printed on our own press in Bengaluru, then packed and shipped from here.",
     },
     {
-      title: "Boutique runs, no restocks",
-      body: `Every piece is printed in a single run of ${runs}. When it sells through, the screens are destroyed.`,
+      title: "Your art, printed",
+      body: "Custom tees from a single piece: upload the design, see it on the tee, get a proof before anything is printed.",
     },
     {
       title: `UPI, COD & ${site.returnsWindowDays}-day exchanges`,

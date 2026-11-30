@@ -68,7 +68,7 @@ export const helpPages: HelpPage[] = [
       },
       {
         title: "Limits",
-        body: ["One exchange per order. Pieces must be unworn and unwashed with tags attached. Bombers and truckers must still have the hang tag threaded through the zip pull."],
+        body: ["One exchange per order. Pieces must be unworn and unwashed with tags attached."],
       },
     ],
   },
@@ -87,11 +87,10 @@ export const helpPages: HelpPage[] = [
         title: "By garment",
         body: [],
         list: [
-          "Tees: boxy, slightly cropped. True to size. If you like a longer hem, size up.",
-          "Crews and hoods: relaxed with a dropped shoulder. Size down if you want it close to the body.",
-          "Crop hoods: cut to hit at the waistband. True to size.",
-          "Truckers: classic cut, squared shoulder. Size up to layer over knits.",
-          "Bombers: cropped at the hip, full through the body. True to size.",
+          "Oversized tees: dropped shoulder, boxy, a longer sleeve. Take your usual size for the intended slouch; size down for a closer fit.",
+          "Classic tees: regular through the body. True to size.",
+          "Baby tees: fitted and cropped to sit at the waistband. True to size; size up for a little ease.",
+          "Dresses: each listing gives the fit and length. Between sizes, go by your bust measurement.",
         ],
       },
       {
@@ -170,8 +169,9 @@ export const faq: { group: string; items: FaqItem[] }[] = [
   {
     group: "Drops",
     items: [
-      { q: "What is a drop?", a: "A chapter of pieces released together, each printed once. Drop 01 is live now. Drop 02 lands 12 December." },
-      { q: "Will you restock?", a: "No. When a print sells through, the screens are destroyed and the artwork retires. New drops bring new artwork." },
+      { q: "What is a drop?", a: "A set of new designs released together. Drop 01 is live now. Drop 02 lands 12 December." },
+      { q: "Will you restock?", a: "New drops bring new artwork. If a design you wanted has sold out, ask us on WhatsApp." },
+      { q: "Can I get my own design printed?", a: "Yes — upload it on the Custom tees page, see it on the tee, and send it to us. We reply with a proof and a price before anything is printed." },
       { q: "What does the waitlist actually get me?", a: "The link an hour before the public, and a heads-up when a piece you asked about is down to its last sizes." },
     ],
   },
@@ -186,9 +186,9 @@ export const faq: { group: string; items: FaqItem[] }[] = [
   {
     group: "The garments",
     items: [
-      { q: "Are men's and women's cut differently?", a: "Yes. Men's run regular to boxy; women's are boxy and slightly cropped, with more volume in the hood. Every product page lists measurements for each size." },
-      { q: "How do I wash a printed piece?", a: "Cold, inside out, line dry. No tumble dryer, no iron on the ink. Water-based prints soften and crack a little with age — that's the point." },
-      { q: "Will the ink fade?", a: "Water-based ink sinks into the cotton; it mellows rather than peels. Plastisol on the jackets stays sharp for years." },
+      { q: "Are men's and women's cut differently?", a: "Yes. Men's tees come oversized or classic; women's come oversized or as fitted baby tees. Size help lists measurements for each size." },
+      { q: "How do I wash a printed piece?", a: "Cold, inside out, line dry. No tumble dryer, no iron on the print." },
+      { q: "Who makes the dresses?", a: "The dresses come from a partner label we work with; their listings give the fabric and fit." },
     ],
   },
   {

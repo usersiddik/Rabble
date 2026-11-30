@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import GarmentCutout from "@/components/GarmentCutout";
 import JoinDrop from "@/components/JoinDrop";
+import Photo from "@/components/Photo";
 import { NoiseBars, NoiseDivider } from "@/components/Noise";
 import Parallax from "@/components/Parallax";
 import Reveal from "@/components/Reveal";
@@ -52,7 +53,7 @@ function Block({ block, index }: { block: LookbookBlock; index: number }) {
   if (block.type === "type") {
     return (
       <Reveal as="div" className={span}>
-        <Parallax speed={block.parallax ?? 0} className={`${ratio} ${TONE_BG[block.tone]} relative flex items-end overflow-hidden rounded-md p-6 md:p-10`}>
+        <Parallax speed={block.parallax ?? 0} className={`${ratio} ${TONE_BG[block.tone]} relative flex items-end overflow-hidden rounded-[var(--radius-xs)] p-6 md:p-10`}>
           <div className="relative z-[2]">
             <p className="display text-[clamp(2.5rem,7vw,6rem)]">
               {block.lines.map((l, i) => (
@@ -87,6 +88,33 @@ function Block({ block, index }: { block: LookbookBlock; index: number }) {
           )}
           <p className="micro absolute bottom-4 left-4 z-[2] opacity-70">{block.label}</p>
         </Parallax>
+      </Reveal>
+    );
+  }
+
+  if (block.type === "photo") {
+    const linked = block.slug ? getGarment(block.slug) : undefined;
+    const frame = (
+      <Parallax speed={block.parallax ?? 0} className={`${ratio} relative overflow-hidden rounded-[var(--radius-xs)] bg-alabaster-2`}>
+        <Photo id={block.photo} fill sizes={block.span === 2 ? "(min-width: 1280px) 1232px, 100vw" : "(min-width: 768px) 50vw, 100vw"} position={block.position} className="transition-transform duration-[1.2s] ease-[var(--ease-out)] group-hover:scale-[1.03]" />
+      </Parallax>
+    );
+    return (
+      <Reveal as="div" className={span}>
+        {linked ? (
+          <Link href={`/product/${linked.slug}`} className="group block">
+            {frame}
+            <p className="mt-3 flex items-baseline justify-between gap-3 text-sm">
+              <span className="font-semibold group-hover:text-terracotta">{block.caption}</span>
+              <span className="label shrink-0 text-steel-deep">Shop →</span>
+            </p>
+          </Link>
+        ) : (
+          <figure className="group">
+            {frame}
+            <figcaption className="mt-3 text-sm text-carbon-2">{block.caption}</figcaption>
+          </figure>
+        )}
       </Reveal>
     );
   }

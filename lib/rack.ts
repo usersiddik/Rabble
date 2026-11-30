@@ -1,10 +1,10 @@
-import { badgeLabel, getGarment, type Garment } from "@/content/garments";
+import { badgeLabel, garments, getGarment, type Garment } from "@/content/garments";
 import type { TagTone } from "@/components/GarmentRender";
 
 /**
  * The hero rack lineups: catalogue pieces in rail order, one lineup per filter
- * (All · Men · Women). Colours, prints and prices all come from
- * `content/garments.ts`; this file only picks the order and the rail copy.
+ * (All · Men · Women). Only live pieces with a cutout photo can hang — the rail is
+ * photographic. Colours, prices and the caption line all come from `content/garments.ts`.
  */
 export interface RackPiece {
   garment: Garment;
@@ -23,55 +23,44 @@ export interface RackLineup {
   start: number;
 }
 
-/** rail copy per piece: fit + fabric line, and an optional neck tag */
-const COPY: Record<string, { spec: string; tag?: string }> = {
-  "static-hoodie": { spec: "Relaxed Fit · 450 GSM Brushed Fleece" },
-  "low-volume-tee": { spec: "Boxy Fit · 240 GSM Combed Cotton", tag: "240 GSM" },
-  "reprint-tee-01": { spec: "Regular Fit · 220 GSM Combed Cotton" },
-  "sunstrike-crop-hood": { spec: "Cropped Fit · 380 GSM French Terry" },
-  "loud-minority-crew": { spec: "Regular Fit · 400 GSM Loopback Terry", tag: "Run of 200" },
-  "low-volume-tee-alabaster": { spec: "Boxy Fit · 240 GSM Combed Cotton", tag: "Women's cut" },
-  "oat-crew": { spec: "Relaxed Fit · 400 GSM Loopback Terry", tag: "Small batch" },
-  "second-shift-trucker": { spec: "Classic Fit · 14 oz Unwashed Denim" },
-  "half-day-bomber": { spec: "Cropped Fit · Matte Nylon Shell" },
-  "open-invite-tee": { spec: "Boxy Fit · 240 GSM Combed Cotton" },
-};
+/** "Oversized fit · 240 GSM cotton jersey" — from the piece's own fit and fabric */
+function specLine(g: Garment): string {
+  const fit = g.fit.split(/[.,]/)[0].trim();
+  return [fit.includes("fit") ? fit : `${fit} fit`, g.gsm ? `${g.gsm} GSM ${g.fabric.toLowerCase()}` : g.fabric].join(" · ");
+}
 
-/** printed tees in the middle, heavyweights at the ends; `start` is the piece the rail opens on */
+/** a piece can hang if it is on sale and has a cutout to hang */
+const hangs = (g: Garment | undefined): g is Garment => Boolean(g && g.status === "live" && g.frontImage);
+
+/**
+ * Rail order per filter: lead pieces in the middle, the rest around them.
+ * `start` is the piece the rail opens on. Slugs that can't hang are skipped,
+ * and any live cutout piece not listed joins the end, so a new piece is never missing.
+ */
 const LINEUPS: Record<RackFilter, { slugs: string[]; start: string }> = {
-  all: {
-    slugs: ["static-hoodie", "low-volume-tee", "reprint-tee-01", "sunstrike-crop-hood", "loud-minority-crew", "low-volume-tee-alabaster", "oat-crew"],
-    start: "reprint-tee-01",
-  },
-  men: {
-    slugs: ["second-shift-trucker", "static-hoodie", "low-volume-tee", "reprint-tee-01", "oat-crew", "half-day-bomber"],
-    start: "reprint-tee-01",
-  },
-  women: {
-    slugs: ["loud-minority-crew", "sunstrike-crop-hood", "open-invite-tee", "low-volume-tee-alabaster"],
-    start: "sunstrike-crop-hood",
-  },
+  all: { slugs: [], start: "" },
+  men: { slugs: [], start: "" },
+  women: { slugs: [], start: "" },
 };
 
-function lineup({ slugs, start }: { slugs: string[]; start: string }): RackLineup {
-  const pieces = slugs.map((slug) => {
-    const garment = getGarment(slug);
-    if (!garment) throw new Error(`Rack piece "${slug}" is not in the catalogue`);
-    if (garment.status !== "live") throw new Error(`Rack piece "${slug}" is not live`);
-    const copy = COPY[slug];
-    if (!copy) throw new Error(`Rack piece "${slug}" has no rail copy`);
-    return {
-      garment,
-      spec: copy.spec,
-      tag: copy.tag ?? badgeLabel(garment),
-      tagTone: (garment.badge === "new" ? "terracotta" : garment.badge === "waitlist" ? "cobalt" : "carbon") as TagTone,
-    };
-  });
-  return { pieces, start: Math.max(0, slugs.indexOf(start)) };
+function lineup(filter: RackFilter): RackLineup {
+  const { slugs, start } = LINEUPS[filter];
+  const fits = (g: Garment) => filter === "all" || g.gender === filter;
+  const listed = slugs.map(getGarment).filter(hangs).filter(fits);
+  const rest = garments.filter((g) => hangs(g) && fits(g) && !listed.includes(g));
+  const list = [...listed, ...rest];
+  const pieces = list.map((garment) => ({
+    garment,
+    spec: specLine(garment),
+    tag: badgeLabel(garment),
+    tagTone: (garment.badge === "new" ? "terracotta" : garment.badge === "waitlist" ? "cobalt" : "carbon") as TagTone,
+  }));
+  const at = list.findIndex((g) => g.slug === start);
+  return { pieces, start: at >= 0 ? at : Math.floor((list.length - 1) / 2) };
 }
 
 export const RACKS: Record<RackFilter, RackLineup> = {
-  all: lineup(LINEUPS.all),
-  men: lineup(LINEUPS.men),
-  women: lineup(LINEUPS.women),
+  all: lineup("all"),
+  men: lineup("men"),
+  women: lineup("women"),
 };

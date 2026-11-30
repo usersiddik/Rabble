@@ -1,3 +1,5 @@
+import type { PhotoId } from "./photos";
+
 /**
  * /lookbook — editorial layouts until shoots exist.
  * Each block is mood / texture / typography led, and captions link to placeholder pieces.
@@ -5,6 +7,17 @@
  */
 
 export type LookbookBlock =
+  | {
+      /** an editorial photograph from the photo set; `slug` links it to a piece when it shows one */
+      type: "photo";
+      photo: PhotoId;
+      caption: string;
+      ratio: "3/4" | "4/5" | "1/1" | "16/9" | "2/3";
+      span?: 1 | 2;
+      parallax?: number;
+      position?: string;
+      slug?: string;
+    }
   | {
       type: "garment";
       slug: string;

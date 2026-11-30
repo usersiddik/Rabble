@@ -1,3 +1,5 @@
+import type { PhotoId } from "./photos";
+
 /**
  * /about — the editorial long-form. Sections render in order.
  */
@@ -11,6 +13,8 @@ export interface ManifestoSection {
   pullQuote?: string;
   /** garments to illustrate the section, by slug */
   pieces?: string[];
+  /** editorial photographs to illustrate the section (used instead of `pieces` when set) */
+  photos?: PhotoId[];
   tone?: "light" | "dark";
 }
 
@@ -33,7 +37,7 @@ export const sections: ManifestoSection[] = [
     body: [
       "Most printed clothing is designed for a mirror: one graphic, dead centre, calibrated for a selfie and gone by wash ten. We'd rather make fewer pieces that still look right in year three.",
       "So every Rabble print is drawn for its garment — where it sits, how big, which ink. A mark on the chest, a full print across the shoulders, sometimes both. **The artwork decides, not a template.**",
-      "Then we print it properly: water-based and discharge inks that sink into heavyweight cotton and soften with washing instead of cracking.",
+      "Then we print it ourselves, in Bengaluru, on cotton that's worth printing on — and if you've got something to say, we'll print yours too.",
     ],
     pullQuote: "The artwork decides, not a template.",
     pieces: ["reprint-tee-01", "static-hoodie"],
@@ -43,11 +47,11 @@ export const sections: ManifestoSection[] = [
     kicker: "02 — Why boutique",
     title: "Small enough to mean it.",
     body: [
-      "We print a few hundred of each piece. Not because small is a brand strategy, but because it's the honest limit of doing it properly: one screen-printing studio in Bengaluru, water-based inks, a proof approved by hand for every colourway.",
-      "When a run sells through, the screens are destroyed and the artwork is retired. That's not a countdown gimmick. It's what happens when you don't own a warehouse.",
+      "We release in small drops. Not because small is a brand strategy, but because it's the honest limit of doing it properly: our own press in Bengaluru, a proof checked by eye for every design.",
+      "Small also means quick. A design can go from sketch to shelf in days, and a bad one can be pulled just as fast. That's not a countdown gimmick. It's what happens when you don't own a warehouse.",
       "Boutique also means you can reach us. The person answering WhatsApp has handled the garment you're asking about.",
     ],
-    pullQuote: "When the ink runs out, the artwork retires.",
+    pullQuote: "Small enough to mean it. Quick enough to keep up.",
     pieces: ["oat-crew", "loud-minority-crew"],
     tone: "dark",
   },
@@ -56,7 +60,7 @@ export const sections: ManifestoSection[] = [
     kicker: "03 — India first",
     title: "Built for this weather. Priced for this wallet.",
     body: [
-      "Designed and printed in India, for Indian summers, monsoon commutes and air-conditioned offices that run two degrees too cold. 240 GSM cotton that holds its shape past wash fifty. 450 GSM fleece for the three weeks a year you need it.",
+      "Designed and printed in India, for Indian summers, monsoon commutes and air-conditioned offices that run two degrees too cold. Cotton tees that breathe, and dresses cut for the heat.",
       "**UPI, cards, netbanking or cash at the door.** Pan-India shipping from Bengaluru to every pincode India Post reaches — metros in two to four days, everywhere else in four to seven. Free over ₹1,999.",
       "Prices are inclusive of GST, and they're the same whether you're in Indiranagar or Imphal.",
     ],
@@ -69,7 +73,7 @@ export const founderNote = {
   kicker: "A note from the founder",
   body: [
     "I started Rabble because every tee I loved either faded by the tenth wash or looked like everyone else's. I wanted clothes with something to say, made well enough to keep saying it.",
-    "We're small. There are three of us, one studio, and a printer who argues with us about ink coverage. We'd rather make ten things properly than a hundred things that end up in a sale bin.",
+    "We're small. A few of us, one press, and strong opinions about where a print should sit. We'd rather make ten things properly than a hundred things that end up in a sale bin.",
     "If you're reading this before Drop 02 lands: thank you for finding us early. Join the waitlist, tell someone loud, and wear it like you mean it.",
   ],
   signature: "Sid, founder",
@@ -77,8 +81,8 @@ export const founderNote = {
 };
 
 export const facts = [
-  { title: "One run", body: "A few hundred pieces per print. Sold out means retired." },
-  { title: "Men & women", body: "Cut separately for both. Same runs, same ink, same care." },
+  { title: "Small drops", body: "New designs in small batches. Printed in Bengaluru." },
+  { title: "Men & women", body: "Tees cut for both, and dresses for her." },
   { title: "India first", body: "UPI, COD, pan-India shipping. Prices inclusive of GST." },
-  { title: "Heavyweight", body: "240 GSM tees, 450 GSM fleece. Wash tests before vibe tests." },
+  { title: "Your art too", body: "Custom tees from one piece up. Proof before print." },
 ];

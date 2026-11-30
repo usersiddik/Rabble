@@ -12,6 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${site.url}/women`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
     { url: `${site.url}/drop`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
     { url: `${site.url}/lookbook`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
+    { url: `${site.url}/custom`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
     { url: `${site.url}/about`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
     { url: `${site.url}/faq`, lastModified: now, changeFrequency: "monthly", priority: 0.5 },
   ];

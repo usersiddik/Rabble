@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import GarmentCutout from "@/components/GarmentCutout";
+import { GarmentThumb } from "@/components/GarmentCutout";
 import { useCart } from "@/lib/cart";
 import { formatINR } from "@/content/garments";
 import { site } from "@/content/site";
@@ -43,8 +43,8 @@ export default function BagPage() {
         <ul className="divide-y hairline border-y hairline">
           {lines.map((line) => (
             <li key={`${line.slug}-${line.size}`} className="flex gap-5 py-6">
-              <Link href={`/product/${line.slug}`} className="studio relative h-36 w-28 shrink-0 p-2">
-                <GarmentCutout garment={line.product} side="front" hanger={false} alt="" className="h-full w-full" />
+              <Link href={`/product/${line.slug}`} className="studio relative h-36 w-28 shrink-0 overflow-hidden">
+                <GarmentThumb garment={line.product} sizes="112px" />
               </Link>
               <div className="flex min-w-0 flex-1 flex-col">
                 <div className="flex items-start justify-between gap-3">

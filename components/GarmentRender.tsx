@@ -12,8 +12,10 @@
  * Two render modes:
  *   - procedural: a vector silhouette with fabric grain, fold shading, rib
  *     trims and seam stitching (default — no assets needed)
- *   - photographic: pass `image` (a transparent PNG / WebP cutout) and the
- *     photo is masked into the silhouette instead of the flat fabric fill.
+ *   - photographic: pass `image` (a transparent WebP cutout, cropped tight to the
+ *     garment) and the photo hangs from the hanger as it is — collar under the bar,
+ *     its own sleeves and hem — with the same light and edge-on shading laid over
+ *     it through its alpha.
  *
  * Prints are the catalogue's own placements (`content/garments.ts`), measured
  * in centimetres from the collar seam, so the drawing always agrees with the
@@ -25,7 +27,22 @@
 
 import { useId } from "react";
 import { noiseBars } from "@/lib/noise";
-import type { Placement } from "@/content/garments";
+
+/** Artwork the procedural render can draw (the style guide and drawn fallbacks use it). */
+export type PrintMark =
+  | { type: "wordmark"; text: string }
+  | { type: "lines"; lines: string[] }
+  | { type: "bars"; seed: number }
+  | { type: "stamp"; text: string };
+
+/** A drawn print placement, measured in centimetres from the collar seam. */
+export interface Placement {
+  mark: PrintMark;
+  position: "chest-left" | "chest-center" | "upper-back" | "full-back" | "nape";
+  widthCm: number;
+  heightCm: number;
+  fromCollarCm: number;
+}
 
 export type GarmentKind = "tee" | "hoodie" | "cropped-hoodie" | "crew" | "trucker" | "bomber" | "dress";
 export type GarmentView = "front" | "back" | "side";
@@ -494,6 +511,9 @@ function Details({ kind, s, isBack, body, shade, detail }: { kind: GarmentKind; 
 
 /* ———————————————————————————— garment ———————————————————————————— */
 
+/** where a photographic cutout sits: its top edge (the collar) just under the hanger bar */
+const PHOTO_BOX = { x: 8, y: 74, width: 284, height: 352 } as const;
+
 export default function GarmentRender({
   kind,
   view = "front",
@@ -536,14 +556,19 @@ export default function GarmentRender({
       </defs>
 
       {/* contact shadow on the studio floor */}
-      <ellipse cx="150" cy={s.hemY + 10} rx="80" ry="6" fill="#000" opacity="0.06" />
+      <ellipse cx="150" cy={image ? 432 : s.hemY + 10} rx="80" ry="6" fill="#000" opacity="0.06" />
 
       {image ? (
-        /* photographic mode — a cutout masked into the silhouette */
-        <g clipPath={`url(#${clipId})`}>
-          <image href={image} x="0" y="40" width="300" height="400" preserveAspectRatio="xMidYMid slice" />
-          <rect x="0" y="0" width="300" height="440" fill="url(#gr-light)" />
-          {sideShade && <rect className="garment-side-shade" x="0" y="0" width="300" height="440" fill="url(#gr-side)" />}
+        /* photographic mode — the cutout hangs from the bar; light and side shading follow its alpha */
+        <g>
+          <defs>
+            <mask id={`${uid}-alpha`} style={{ maskType: "alpha" }}>
+              <image href={image} {...PHOTO_BOX} preserveAspectRatio="xMidYMin meet" />
+            </mask>
+          </defs>
+          <image href={image} {...PHOTO_BOX} preserveAspectRatio="xMidYMin meet" />
+          <rect x="0" y="0" width="300" height="440" fill="url(#gr-light)" mask={`url(#${uid}-alpha)`} opacity="0.6" />
+          {sideShade && <rect className="garment-side-shade" x="0" y="0" width="300" height="440" fill="url(#gr-side)" mask={`url(#${uid}-alpha)`} />}
         </g>
       ) : (
         <g>

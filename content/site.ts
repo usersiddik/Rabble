@@ -6,7 +6,7 @@ export const site = {
   name: "RABBLE",
   tagline: "Noise you can wear",
   description:
-    "RABBLE is a printed apparel label from Bengaluru: heavyweight tees, sweats and outerwear for men and women. Small batches, one run per print. Designed in India for the loud majority.",
+    "RABBLE is a printed apparel label from Bengaluru: graphic tees for men and women, dresses for women, and custom prints on request. Small drops, designed in India for the loud majority.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://rabble.in",
   locale: "en_IN",
   founded: 2026,
@@ -27,9 +27,9 @@ export const site = {
 
 export const ticker = [
   "Drop 01 is live",
-  "Menswear & womenswear",
-  "Heavyweight cotton",
-  "One run per print — no restocks",
+  "Graphic tees — men & women",
+  "Dresses for her",
+  "Custom tees — your art, our press",
   "UPI · Cards · COD",
   "Free shipping over ₹1,999",
   "Designed in India",
@@ -42,11 +42,13 @@ export const nav = {
     { href: "/women", label: "Women" },
   ],
   drop: { href: "/drop", label: "Drop 02" },
+  custom: { href: "/custom", label: "Custom" },
   /** the Collections panel (desktop) and the lower half of the mobile menu */
   collections: [
     { href: "/new-arrivals", label: "New arrivals", note: "Everything, newest first" },
     { href: "/new-arrivals#chapter-1", label: "Drop 01 — Signal", note: "Live now" },
     { href: "/drop", label: "Drop 02 — Feedback", note: "Waitlist open" },
+    { href: "/custom", label: "Custom tees", note: "Your art, printed" },
   ],
   story: [
     { href: "/lookbook", label: "Lookbook" },
@@ -68,6 +70,7 @@ export const footerColumns = [
       { label: "Women", href: "/women" },
       { label: "New arrivals", href: "/new-arrivals" },
       { label: "Drop 02 — waitlist", href: "/drop" },
+      { label: "Custom tees", href: "/custom" },
       { label: "Your bag", href: "/bag" },
     ],
   },
